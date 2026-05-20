@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pastoral Companion</title>
+<!-- ═══ PWA ESSENTIALS ═══ -->
+<meta name="application-name" content="Pastoral Companion">
+<meta name="description" content="Priest's Ministry Record — Centres, People, Conversations, Follow-ups">
+<meta name="theme-color" content="#c8921e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pastoral">
+<meta name="msapplication-TileColor" content="#221504">
+<meta name="msapplication-tap-highlight" content="no">
+<!-- manifest injected dynamically by JS after icon generation -->
+<link id="pwa-manifest" rel="manifest">
+<!-- apple touch icon injected dynamically -->
+<link id="apple-touch-icon" rel="apple-touch-icon">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#120c02; --rich:#221504; --brown:#3a2208;
+  --gold:#c8921e; --gold2:#e8a830; --gold-pale:#f7e8c4; --gold-xs:#fdf5e3;
+  --ivory:#fefaf1; --white:#fff;
+  --green:#1b4a2a; --green2:#27663c; --green-pale:#d8eddf;
+  --red:#8b1a1a; --red2:#c0392b; --red-pale:#fde8e8;
+  --blue:#1a3a6b; --blue-pale:#dce8f8;
+  --wa:#128C7E; --wa-pale:#e8f8f5;
+  --sms:#1a3a6b; --sms-pale:#dce8f8;
+  --email:#c0640a; --email-pale:#fef0e2;
+  --text:#221504; --muted:#7a6645; --border:#d9c48a; --shadow:rgba(18,12,2,.15);
+  --michael:#1a3a6b; --raphael:#1b4a2a; --gabriel:#6b2010;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:var(--ivory);color:var(--text);font-size:14px;display:flex;flex-direction:column;height:100%;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ─── LOGIN ─── */
+#login-screen{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,var(--deep) 0%,var(--brown) 55%,#4a3010 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+.lc{font-size:2.8rem;margin-bottom:6px;filter:drop-shadow(0 0 14px var(--gold));}
+.lt{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:700;color:var(--gold2);text-align:center;}
+.ls{font-size:.75rem;color:var(--gold-pale);opacity:.75;text-align:center;margin-bottom:28px;font-style:italic;}
+.lbox{background:rgba(255,255,255,.07);border:1px solid rgba(200,148,42,.3);border-radius:16px;padding:26px 22px;width:100%;max-width:360px;backdrop-filter:blur(6px);}
+.lbox label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-pale);margin-bottom:5px;}
+.lbox input{width:100%;padding:11px 13px;background:rgba(255,255,255,.1);border:1.5px solid rgba(200,148,42,.35);border-radius:8px;color:var(--gold-pale);font-family:'Nunito',sans-serif;font-size:.92rem;outline:none;margin-bottom:14px;transition:border .2s;}
+.lbox input:focus{border-color:var(--gold2);}
+.lbox input::placeholder{color:rgba(247,232,196,.3);}
+.btn-signin{width:100%;padding:12px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:800;border-radius:8px;cursor:pointer;transition:transform .1s,opacity .2s;margin-top:2px;}
+.btn-signin:active{transform:scale(.97);}
+#lerr{color:#ffaaaa;font-size:.78rem;text-align:center;margin-top:10px;min-height:18px;}
+.lhint{font-size:.67rem;color:rgba(247,232,196,.45);text-align:center;margin-top:12px;}
+
+/* ─── APP SHELL ─── */
+#app{display:none;flex-direction:column;height:100%;overflow:hidden;}
+
+/* ─── TOPBAR ─── */
+#topbar{background:linear-gradient(90deg,var(--deep),var(--brown));padding:0 13px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0;box-shadow:0 2px 10px var(--shadow);position:relative;z-index:60;}
+#topbar h1{font-family:'Cormorant Garamond',serif;color:var(--gold2);font-size:1.1rem;font-weight:700;line-height:1.2;}
+#topbar h1 span{display:block;font-size:.58rem;color:var(--gold-pale);font-style:italic;font-weight:400;letter-spacing:.05em;opacity:.78;}
+.top-icons{display:flex;align-items:center;gap:6px;}
+.ticon{background:none;border:none;color:var(--gold-pale);font-size:1.1rem;cursor:pointer;padding:5px;position:relative;line-height:1;}
+.notif-badge{position:absolute;top:1px;right:1px;background:var(--red2);color:#fff;font-size:.52rem;font-weight:800;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+@keyframes badgePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.25);}}
+.notif-badge.pulse{animation:badgePulse .8s ease-in-out 3;}
+
+/* ─── NAV ─── */
+#nav{display:flex;background:var(--rich);border-bottom:2px solid var(--gold);flex-shrink:0;overflow-x:auto;}
+#nav::-webkit-scrollbar{display:none;}
+#nav button{flex:1;min-width:58px;padding:8px 3px;border:none;background:transparent;color:rgba(247,232,196,.55);font-family:'Nunito',sans-serif;font-size:.63rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:1px;}
+#nav button .ni{font-size:.95rem;}
+#nav button.active{background:var(--gold);color:var(--deep);}
+#nav button:hover:not(.active){background:rgba(200,148,42,.18);}
+
+/* ─── PAGES ─── */
+#page-container{flex:1;overflow:hidden;position:relative;}
+.page{display:none;position:absolute;inset:0;overflow-y:auto;padding:13px;-webkit-overflow-scrolling:touch;}
+.page.active{display:block;}
+
+/* ─── COMMON COMPONENTS ─── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:9px;box-shadow:0 2px 5px var(--shadow);cursor:pointer;transition:transform .15s;}
+.card:active{transform:scale(.987);}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;color:var(--deep);}
+.card-sub{font-size:.74rem;color:var(--muted);margin-top:2px;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.tag{font-size:.66rem;padding:2px 7px;border-radius:20px;font-weight:700;}
+.tag.michael{background:var(--blue-pale);color:var(--michael);}
+.tag.raphael{background:var(--green-pale);color:var(--raphael);}
+.tag.gabriel{background:#fde8e0;color:var(--gabriel);}
+.tag.male{background:#e0ecff;color:#1a3a8b;}
+.tag.female{background:#ffe0f0;color:#8b1a4a;}
+.tag.centre{background:var(--gold-pale);color:var(--brown);}
+
+.sec-head{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--green);margin:15px 0 9px;padding-bottom:5px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:5px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px;}
+.stat-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:10px 5px;text-align:center;box-shadow:0 2px 5px var(--shadow);}
+.stat-box .n{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1;}
+.stat-box .l{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+
+.filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.filter-btn{padding:4px 10px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-size:.7rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;}
+.filter-btn.active{background:var(--gold);border-color:var(--gold);color:var(--deep);}
+
+/* FORMS */
+.fg{margin-bottom:12px;}
+label.fl{display:block;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+input[type=text],input[type=tel],input[type=date],input[type=time],input[type=password],input[type=email],select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);font-family:'Nunito',sans-serif;font-size:.88rem;color:var(--text);outline:none;transition:border .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+textarea{resize:vertical;min-height:68px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 16px;border-radius:7px;border:none;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:var(--gold);color:var(--deep);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-wa{background:var(--wa);color:#fff;}
+.btn-sms{background:var(--sms);color:#fff;}
+.btn-email{background:var(--email);color:#fff;}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+.btn-sm{padding:5px 10px;font-size:.73rem;}
+.btn-full{width:100%;padding:11px;font-size:.88rem;}
+.row-btns{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;}
+
+/* FAB */
+.fab{position:fixed;bottom:18px;right:16px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);font-size:1.45rem;border:none;box-shadow:0 4px 14px rgba(200,148,42,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:185;transition:transform .2s;}
+.fab:active{transform:scale(.9);}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(18,12,2,.75);z-index:500;padding:14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.modal-overlay.open{display:flex;align-items:flex-start;justify-content:center;}
+.modal{background:var(--ivory);border-radius:13px;width:100%;max-width:500px;padding:18px;margin-top:14px;position:relative;border:1px solid var(--border);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--deep);margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--border);}
+.close-btn{position:absolute;top:13px;right:13px;background:none;border:none;font-size:1.3rem;color:var(--muted);cursor:pointer;line-height:1;}
+
+/* SLIDE VIEWS */
+.slide-view{display:none;position:fixed;inset:0;background:var(--ivory);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.slide-view.open{display:block;}
+.slide-header{position:sticky;top:0;z-index:10;padding:12px 14px;box-shadow:0 2px 8px var(--shadow);}
+.sh-dark{background:linear-gradient(135deg,var(--deep),var(--brown));}
+.sh-green{background:linear-gradient(135deg,var(--green),var(--green2));}
+.slide-header h2{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--gold2);margin-bottom:2px;}
+.slide-header p{font-size:.72rem;color:rgba(247,232,196,.65);}
+.back-btn{display:inline-flex;align-items:center;gap:4px;background:none;border:none;color:var(--gold-pale);font-size:.8rem;font-weight:700;cursor:pointer;margin-bottom:6px;padding:0;font-family:'Nunito',sans-serif;}
+.slide-body{padding:14px;}
+
+/* PERSON TABS */
+.tab-row{display:flex;border-bottom:2px solid var(--border);margin-bottom:13px;overflow-x:auto;}
+.tab-row::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:7px 10px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px;}
+.info-item{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:8px 10px;}
+.info-item .lbl{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.info-item .val{font-size:.86rem;color:var(--text);margin-top:2px;word-break:break-word;line-height:1.4;}
+
+/* CONV ENTRY */
+.conv-entry{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:12px;margin-bottom:9px;}
+.conv-date{font-size:.7rem;color:var(--muted);font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px;}
+.conv-sec-title{font-size:.65rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;margin-top:6px;}
+.conv-text{font-size:.84rem;color:var(--text);line-height:1.5;white-space:pre-wrap;}
+.action-pill{display:inline-block;background:var(--gold-pale);border:1px solid var(--gold);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--deep);margin:2px 2px 0 0;}
+.sbadge{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:12px;white-space:nowrap;}
+.sp{background:var(--red-pale);color:var(--red);}
+.si{background:var(--gold-pale);color:var(--brown);}
+.sd{background:var(--green-pale);color:var(--green);}
+
+/* COMM LOG ENTRIES */
+.comm-entry{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;}
+.comm-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;margin-top:1px;}
+.comm-wa{background:var(--wa-pale);color:var(--wa);}
+.comm-sms{background:var(--sms-pale);color:var(--sms);}
+.comm-email{background:var(--email-pale);color:var(--email);}
+.comm-body{flex:1;min-width:0;}
+.comm-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;flex-wrap:wrap;gap:3px;}
+.comm-type{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+.comm-date{font-size:.65rem;color:var(--muted);}
+.comm-msg{font-size:.82rem;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.comm-dir{font-size:.62rem;padding:1px 6px;border-radius:10px;font-weight:700;}
+.dir-sent{background:#e8f5e9;color:#2e7d32;}
+.dir-recv{background:#e3f2fd;color:#1565c0;}
+
+/* QUICK CONTACT BAR */
+.quick-contact{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;}
+.qc-btn{flex:1;min-width:80px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:9px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:700;transition:transform .15s,opacity .2s;}
+.qc-btn:active{transform:scale(.93);}
+.qc-wa{background:var(--wa-pale);color:var(--wa);border:1px solid rgba(18,140,126,.2);}
+.qc-sms{background:var(--sms-pale);color:var(--sms);border:1px solid rgba(26,58,107,.15);}
+.qc-email{background:var(--email-pale);color:var(--email);border:1px solid rgba(192,100,10,.15);}
+.qc-icon{font-size:1.4rem;}
+
+/* NOTIFICATION PANEL */
+#notif-panel{display:none;position:fixed;top:0;right:0;bottom:0;width:min(320px,94vw);background:var(--ivory);z-index:700;box-shadow:-4px 0 20px var(--shadow);flex-direction:column;overflow:hidden;}
+#notif-panel.open{display:flex;}
+.np-header{background:linear-gradient(135deg,var(--deep),var(--brown));padding:13px 15px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.np-header h3{font-family:'Cormorant Garamond',serif;color:var(--gold2);font-size:1.05rem;font-weight:700;}
+.np-close{background:none;border:none;color:var(--gold-pale);font-size:1.3rem;cursor:pointer;line-height:1;}
+.np-body{flex:1;overflow-y:auto;padding:12px;}
+.notif-item{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;position:relative;}
+.notif-item.unread{border-left:4px solid var(--gold);}
+.notif-item.overdue{border-left:4px solid var(--red2);}
+.notif-title{font-size:.88rem;font-weight:700;color:var(--deep);margin-bottom:2px;}
+.notif-sub{font-size:.76rem;color:var(--muted);}
+.notif-time{font-size:.65rem;color:var(--muted);margin-top:4px;}
+.notif-actions{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+#notif-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:699;}
+#notif-overlay.open{display:block;}
+
+/* IN-APP ALERT BANNER */
+#alert-banner{position:fixed;top:52px;left:0;right:0;z-index:650;padding:0 12px;pointer-events:none;}
+.alert-item{background:var(--green);color:#fff;border-radius:8px;padding:10px 14px;margin-top:6px;font-size:.82rem;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.2);display:flex;justify-content:space-between;align-items:center;animation:slideIn .35s ease;pointer-events:all;}
+.alert-item.alert-warn{background:var(--red2);}
+@keyframes slideIn{from{transform:translateY(-20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.alert-dismiss{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:5px;padding:2px 8px;font-size:.72rem;cursor:pointer;font-weight:700;}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cal-nav h3{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;color:var(--deep);}
+.cal-nav button{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:4px 11px;cursor:pointer;font-size:.85rem;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:12px;}
+.cal-dn{font-size:.58rem;font-weight:700;color:var(--muted);text-align:center;padding:3px 0;text-transform:uppercase;}
+.cal-day{aspect-ratio:1;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;position:relative;transition:background .15s;}
+.cal-day.om{opacity:.25;}
+.cal-day.today{background:var(--gold-pale);color:var(--brown);}
+.cal-day.hev{cursor:pointer;background:var(--green-pale);}
+.cal-day.hev::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--green);}
+.cal-day.hod{background:#ffe8e8;}
+.cal-day.hod::after{background:var(--red2);}
+.event-item{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;}
+.event-item.ov{border-left-color:var(--red2);}
+.ev-date{font-size:.68rem;color:var(--muted);font-weight:700;margin-bottom:2px;}
+.ev-title{font-size:.88rem;font-weight:700;color:var(--deep);}
+.ev-person{font-size:.74rem;color:var(--muted);margin-top:1px;}
+
+/* MEDIA */
+.media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;}
+.media-thumb{aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--gold-xs);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:1.7rem;}
+.media-thumb img{width:100%;height:100%;object-fit:cover;}
+.media-del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:.65rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.media-doc{display:flex;align-items:center;gap:9px;background:var(--white);border:1px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:7px;}
+.upload-area{border:2px dashed var(--border);border-radius:9px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:9px;}
+.upload-area:hover{border-color:var(--gold);background:var(--gold-xs);}
+.upload-area .ui{font-size:1.6rem;margin-bottom:4px;}
+.upload-area p{font-size:.76rem;color:var(--muted);}
+
+/* SETTINGS */
+.set-group{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:11px;}
+.set-group h3{font-family:'Cormorant Garamond',serif;font-size:.97rem;font-weight:700;color:var(--deep);margin-bottom:10px;}
+.danger-zone{border:1.5px solid var(--red);border-radius:var(--r);padding:13px;margin-top:12px;}
+.danger-zone h3{color:var(--red);}
+
+/* MESSAGES PAGE */
+.msg-type-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:12px;font-size:.7rem;font-weight:700;}
+.mt-wa{background:var(--wa-pale);color:var(--wa);}
+.mt-sms{background:var(--sms-pale);color:var(--sms);}
+.mt-email{background:var(--email-pale);color:var(--email);}
+
+/* LIGHTBOX */
+#lightbox{display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.93);align-items:center;justify-content:center;padding:18px;}
+#lightbox.open{display:flex;}
+#lightbox img{max-width:100%;max-height:90vh;border-radius:7px;object-fit:contain;}
+#lb-close{position:fixed;top:12px;right:12px;background:none;border:none;color:#fff;font-size:1.9rem;cursor:pointer;}
+/* ══ SPLASH ══ */
+#splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#120c02 0%,#3a2208 60%,#4a3010 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease;}
+#splash.fade-out{opacity:0;pointer-events:none;}
+.splash-icon{width:96px;height:96px;border-radius:22px;margin-bottom:20px;box-shadow:0 8px 36px rgba(0,0,0,.55);}
+.splash-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#e8a830;margin-bottom:5px;text-align:center;}
+.splash-sub{font-size:.76rem;color:rgba(247,232,196,.6);font-style:italic;text-align:center;margin-bottom:30px;}
+.splash-bar{width:110px;height:3px;background:rgba(200,148,42,.2);border-radius:3px;overflow:hidden;}
+.splash-fill{height:100%;background:linear-gradient(90deg,#c8921e,#e8a830);border-radius:3px;width:0;animation:splashLoad 2s ease forwards;}
+@keyframes splashLoad{0%{width:0}65%{width:80%}100%{width:100%}}
+.splash-version{position:absolute;bottom:22px;font-size:.64rem;color:rgba(247,232,196,.3);}
+/* ══ INSTALL BANNER ══ */
+#install-banner{position:fixed;bottom:0;left:0;right:0;z-index:600;transform:translateY(110%);transition:transform .45s cubic-bezier(.34,1.4,.64,1);}
+#install-banner.show{transform:translateY(0);}
+.install-sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 17px 30px;box-shadow:0 -4px 28px rgba(0,0,0,.17);border-top:1px solid var(--border);}
+.install-sheet h3{font-family:'Cormorant Garamond',serif;font-size:1.12rem;font-weight:700;color:var(--deep);margin-bottom:3px;}
+.install-sheet p{font-size:.78rem;color:var(--muted);margin-bottom:13px;line-height:1.5;}
+.install-row{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+.install-appicon{width:50px;height:50px;border-radius:11px;flex-shrink:0;border:1px solid var(--border);}
+.install-btns{display:flex;gap:7px;}
+.btn-install{flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#c8921e,#e8a830);color:#120c02;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;}
+.btn-dismiss{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;}
+/* ══ HOW-TO MODAL ══ */
+.how-step{display:flex;align-items:flex-start;gap:10px;margin-bottom:11px;}
+.how-num{width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--deep);font-weight:800;font-size:.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.how-text{font-size:.83rem;color:var(--text);line-height:1.5;}
+/* ══ UPDATE BAR ══ */
+#sw-update-bar{display:none;position:fixed;top:52px;left:0;right:0;z-index:700;background:var(--blue);color:#fff;padding:9px 14px;font-size:.8rem;font-weight:700;text-align:center;cursor:pointer;}
+#sw-update-bar.show{display:block;}
+
+/* CENTRE CARD */
+.ccard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:0 2px 5px var(--shadow);}
+.team-header{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;margin-bottom:7px;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;}
+.t-michael{background:var(--blue-pale);color:var(--michael);}
+.t-raphael{background:var(--green-pale);color:var(--raphael);}
+.t-gabriel{background:#fde8e0;color:var(--gabriel);}
+.gender-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:5px 0 4px;padding-left:3px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:26px 16px;color:var(--muted);}
+.empty .ei{font-size:2rem;margin-bottom:6px;}
+.empty p{font-size:.82rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--green);color:#fff;padding:8px 18px;border-radius:18px;font-size:.8rem;font-weight:700;opacity:0;transition:all .3s;z-index:9100;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+hr{border:none;border-top:1px solid var(--border);margin:11px 0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+</style>
+</head>
+<body>
+
+<!-- ══════ SERVICE WORKER UPDATE BAR ══════ -->
+<div id="sw-update-bar" onclick="applyUpdate()">🔄 New version available — tap to update</div>
+
+<!-- ══════ SPLASH SCREEN ══════ -->
+<div id="splash">
+  <canvas id="splash-canvas" class="splash-icon" width="192" height="192"></canvas>
+  <div class="splash-title">Pastoral Companion</div>
+  <div class="splash-sub">Priest's Ministry Record</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-version">v3.0 · PWA Edition</div>
+</div>
+
+<!-- ══════ INSTALL GUIDE (always-visible, works for local files) ══════ -->
+<div id="install-banner">
+  <div class="install-sheet">
+    <div class="install-row">
+      <canvas id="install-icon" class="install-appicon" width="100" height="100"></canvas>
+      <div style="flex:1">
+        <h3>Add App to Home Screen</h3>
+        <p id="install-banner-sub">Get the full app experience on your device.</p>
+      </div>
+      <button onclick="dismissInstall()" style="background:none;border:none;font-size:1.3rem;color:var(--muted);cursor:pointer;align-self:flex-start">×</button>
+    </div>
+    <div class="install-btns">
+      <button class="btn-install" id="install-btn" onclick="triggerInstall()">📲 Show Me How</button>
+      <button class="btn-dismiss" onclick="dismissInstall()">Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ INSTALL WIZARD MODAL ══════ -->
+<div class="modal-overlay" id="modal-howto">
+  <div class="modal" style="max-height:90vh;overflow-y:auto">
+    <button class="close-btn" onclick="closeModal('modal-howto')">×</button>
+    <div class="modal-title">📲 Install as an App</div>
+
+    <!-- TAB SWITCHER -->
+    <div style="display:flex;background:var(--gold-xs);border-radius:8px;padding:3px;margin-bottom:16px;gap:3px">
+      <button id="itab-android" onclick="showInstallTab('android')" style="flex:1;padding:8px 4px;border:none;border-radius:6px;font-family:Nunito,sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;background:var(--gold);color:var(--deep)">🤖 Android</button>
+      <button id="itab-ios" onclick="showInstallTab('ios')" style="flex:1;padding:8px 4px;border:none;border-radius:6px;font-family:Nunito,sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">🍎 iPhone/iPad</button>
+      <button id="itab-cloud" onclick="showInstallTab('cloud')" style="flex:1;padding:8px 4px;border:none;border-radius:6px;font-family:Nunito,sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--muted)">☁ Full PWA</button>
+    </div>
+
+    <!-- ANDROID TAB -->
+    <div id="itab-android-content">
+      <div style="background:var(--green-pale);border:1px solid var(--green);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:.8rem;color:var(--green);font-weight:600">
+        ✅ This method works right now with the .html file — no internet or server needed.
+      </div>
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text">Make sure you have the <strong>.html file saved</strong> on your phone (in Downloads or Files).</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text">Open the file in <strong>Google Chrome</strong>. If it opened in another app, tap <em>Share → Open with Chrome</em>.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text">Tap the <strong>three-dot menu ⋮</strong> at the top-right of Chrome.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text">Scroll down and tap <strong>"Add to Home screen"</strong>. If you see <strong>"Install app"</strong>, tap that instead.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">5</div>
+        <div class="how-text">A dialog appears. Tap <strong>Add</strong>. The Pastoral Companion icon will appear on your home screen.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">6</div>
+        <div class="how-text">Tap the icon on your home screen to launch. It opens <strong>in its own window</strong> like a native app.</div>
+      </div>
+      <div style="background:var(--gold-pale);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.78rem;color:var(--brown);line-height:1.5">
+        <strong>💡 Note:</strong> When opened from the home screen shortcut, the address bar will still briefly appear — this is normal for local files. For a fully address-bar-free experience, use the <strong>Full PWA</strong> tab above.
+      </div>
+      <button class="btn btn-gold btn-full" style="margin-top:14px" onclick="closeModal('modal-howto')">Got it! ✓</button>
+    </div>
+
+    <!-- IOS TAB -->
+    <div id="itab-ios-content" style="display:none">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text">Open the <strong>.html file in Safari</strong> on your iPhone or iPad. (It won't work from Files app directly — open Safari first, then use File → Open.)</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text">Tap the <strong>Share button</strong> (the square with an arrow pointing up) at the bottom of Safari.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text">Scroll down in the Share sheet and tap <strong>"Add to Home Screen"</strong>.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text">You can edit the name if you want, then tap <strong>Add</strong> in the top-right corner.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">5</div>
+        <div class="how-text">The app icon appears on your home screen. Tap it to open — it will launch full-screen with no Safari navigation bar.</div>
+      </div>
+      <button class="btn btn-gold btn-full" style="margin-top:14px" onclick="closeModal('modal-howto')">Got it! ✓</button>
+    </div>
+
+    <!-- CLOUD / FULL PWA TAB -->
+    <div id="itab-cloud-content" style="display:none">
+      <div style="background:var(--blue-pale);border:1px solid var(--blue);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:.8rem;color:var(--blue);font-weight:600;line-height:1.5">
+        🚀 This method gives you a real HTTPS URL so Chrome shows the automatic <strong>"Install App"</strong> prompt — and the app runs fully standalone (zero browser bars).
+      </div>
+      <div style="font-weight:700;font-size:.9rem;color:var(--deep);margin-bottom:10px">Option A — Netlify Drop (Easiest, Free, 30 seconds)</div>
+      <div class="how-step"><div class="how-num">1</div><div class="how-text">On a computer, go to <strong style="color:var(--blue)">netlify.com/drop</strong> (or netlify.app)</div></div>
+      <div class="how-step"><div class="how-num">2</div><div class="how-text"><strong>Drag the .html file</strong> into the dotted box on the page and release.</div></div>
+      <div class="how-step"><div class="how-num">3</div><div class="how-text">In about 10 seconds you get a link like <em>random-name.netlify.app</em> — copy it.</div></div>
+      <div class="how-step"><div class="how-num">4</div><div class="how-text">Open that link in Chrome on your Android phone. Chrome will automatically show <strong>"Install App"</strong> at the bottom of the screen.</div></div>
+      <div class="how-step"><div class="how-num">5</div><div class="how-text">Tap Install — done! The app is now fully standalone with its own icon, splash screen, and no browser bar.</div></div>
+      <hr>
+      <div style="font-weight:700;font-size:.9rem;color:var(--deep);margin-bottom:10px">Option B — GitHub Pages (Free, Permanent)</div>
+      <div class="how-step"><div class="how-num">1</div><div class="how-text">Create a free account at <strong>github.com</strong></div></div>
+      <div class="how-step"><div class="how-num">2</div><div class="how-text">Create a new repository, upload the .html file renamed as <strong>index.html</strong></div></div>
+      <div class="how-step"><div class="how-num">3</div><div class="how-text">Go to Settings → Pages → enable GitHub Pages. Your URL will be <em>username.github.io/repo-name</em></div></div>
+      <div class="how-step"><div class="how-num">4</div><div class="how-text">Open that URL in Chrome on Android — the install prompt appears automatically.</div></div>
+      <div style="background:var(--gold-pale);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.78rem;color:var(--brown);line-height:1.5">
+        <strong>🔒 Privacy note:</strong> Your data is stored only on your device (in the browser's local storage). Hosting the file on Netlify or GitHub just serves the app's code — none of your congregation data is sent to any server.
+      </div>
+      <button class="btn btn-gold btn-full" style="margin-top:14px" onclick="closeModal('modal-howto')">Got it! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ LOGIN ══════ -->
+<div id="login-screen">
+  <div class="lc">✝</div>
+  <div class="lt">Pastoral Companion</div>
+  <div class="ls">Priest's Ministry Record — Secured</div>
+  <div class="lbox">
+    <div class="fg"><label>Username</label><input type="text" id="l-user" placeholder="Username" autocapitalize="none" autocomplete="username"></div>
+    <div class="fg" style="margin-bottom:4px"><label>Password</label><input type="password" id="l-pass" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn-signin" onclick="doLogin()">Sign In  ›</button>
+    <div id="lerr"></div>
+    <div class="lhint">Remember: <b>a littke ink is better than a good memory</b></div>
+    <!-- Install hint on login screen too -->
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(200,148,42,.2);text-align:center">
+      <button onclick="openModal('modal-howto')" style="background:none;border:none;color:rgba(247,232,196,.5);font-family:Nunito,sans-serif;font-size:.72rem;cursor:pointer;text-decoration:underline">📲 How to install as an app</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ APP ══════ -->
+<div id="app">
+  <div id="topbar">
+    <h1>✝ Pastoral Companion<span>Priest's Ministry Record</span></h1>
+    <div class="top-icons">
+      <button class="ticon" onclick="toggleNotifPanel()" title="Notifications">🔔<span class="notif-badge" id="notif-count" style="display:none">0</span></button>
+      <button class="ticon" onclick="showPage('settings')" title="Settings">⚙</button>
+      <button class="ticon" onclick="doLogout()" title="Sign out">⏻</button>
+    </div>
+  </div>
+  <div id="nav">
+    <button class="active" onclick="showPage('dashboard')"><span class="ni">🏠</span>Home</button>
+    <button onclick="showPage('centres')"><span class="ni">🏛</span>Centres</button>
+    <button onclick="showPage('people')"><span class="ni">👥</span>People</button>
+    <button onclick="showPage('messages')"><span class="ni">💬</span>Messages</button>
+    <button onclick="showPage('calendar')"><span class="ni">📅</span>Calendar</button>
+    <button onclick="showPage('search')"><span class="ni">🔍</span>Search</button>
+  </div>
+  <div id="alert-banner"></div>
+  <div id="page-container">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="pg-dashboard">
+      <div class="stats-row">
+        <div class="stat-box"><div class="n" id="s-centres">0</div><div class="l">Centres</div></div>
+        <div class="stat-box"><div class="n" id="s-people">0</div><div class="l">Members</div></div>
+        <div class="stat-box"><div class="n" id="s-pending" style="color:var(--red)">0</div><div class="l">Follow-ups</div></div>
+      </div>
+      <div class="sec-head">🕐 Recent Conversations</div><div id="d-recent"></div>
+      <div class="sec-head">⚠ Overdue / Upcoming Follow-ups</div><div id="d-pending"></div>
+    </div>
+
+    <!-- CENTRES -->
+    <div class="page" id="pg-centres">
+      <div class="sec-head">🏛 All Centres</div>
+      <div id="centres-list"></div>
+      <button class="btn btn-gold btn-full" style="margin-top:6px" onclick="openCentreModal()">+ Add New Centre</button>
+    </div>
+
+    <!-- PEOPLE -->
+    <div class="page" id="pg-people">
+      <div class="filter-row" id="pf-row">
+        <button class="filter-btn active" onclick="setF('all',this,'pf-row');pF='all';renderPeople()">All</button>
+        <button class="filter-btn" onclick="setF('Michael',this,'pf-row');pF='Michael';renderPeople()">⚔ Michael</button>
+        <button class="filter-btn" onclick="setF('Raphael',this,'pf-row');pF='Raphael';renderPeople()">🕊 Raphael</button>
+        <button class="filter-btn" onclick="setF('Gabriel',this,'pf-row');pF='Gabriel';renderPeople()">🎺 Gabriel</button>
+        <button class="filter-btn" onclick="setF('Male',this,'pf-row');pF='Male';renderPeople()">♂ Men</button>
+        <button class="filter-btn" onclick="setF('Female',this,'pf-row');pF='Female';renderPeople()">♀ Women</button>
+      </div>
+      <div id="people-list"></div>
+      <button class="fab" onclick="openPersonModal(null)">+</button>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div class="page" id="pg-messages">
+      <div class="filter-row" id="mf-row">
+        <button class="filter-btn active" onclick="setF('all',this,'mf-row');mF='all';renderMessages()">All</button>
+        <button class="filter-btn" onclick="setF('whatsapp',this,'mf-row');mF='whatsapp';renderMessages()">💚 WhatsApp</button>
+        <button class="filter-btn" onclick="setF('sms',this,'mf-row');mF='sms';renderMessages()">📱 SMS</button>
+        <button class="filter-btn" onclick="setF('email',this,'mf-row');mF='email';renderMessages()">✉ Email</button>
+        <button class="filter-btn" onclick="setF('sent',this,'mf-row');mF='sent';renderMessages()">➤ Sent</button>
+        <button class="filter-btn" onclick="setF('received',this,'mf-row');mF='received';renderMessages()">⬇ Received</button>
+      </div>
+      <div id="messages-list"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="page" id="pg-calendar">
+      <div class="cal-nav">
+        <button onclick="calMove(-1)">◀</button>
+        <h3 id="cal-label"></h3>
+        <button onclick="calMove(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn btn-gold btn-sm" onclick="exportAllICS()">📥 Export All (.ics)</button>
+        <button class="btn btn-blue btn-sm" onclick="exportAllGCal()">📆 Google Calendar</button>
+      </div>
+      <div class="sec-head">📋 Upcoming Follow-ups</div>
+      <div id="cal-events"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="page" id="pg-search">
+      <div style="display:flex;gap:7px;margin-bottom:13px">
+        <input type="text" id="sq" placeholder="Search name, phone, email, centre…" oninput="doSearch()" style="flex:1">
+        <button class="btn btn-gold" onclick="doSearch()">Go</button>
+      </div>
+      <div id="search-results"><div class="empty"><div class="ei">🔍</div><p>Type to search all members.</p></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="pg-settings">
+      <div class="sec-head">⚙ Settings</div>
+      <div class="set-group" style="background:linear-gradient(135deg,#fdf5e3,#fff8e8);border-color:var(--gold)">
+        <h3>📲 Install as App</h3>
+        <div id="install-status-card" style="border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.8rem;line-height:1.5"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" id="settings-install-btn" onclick="triggerInstall()">📲 Install Now</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-howto');showInstallTab('android')">🤖 Android Guide</button>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-howto');showInstallTab('cloud')">☁ Full PWA Guide</button>
+        </div>
+      </div>
+      <div class="set-group">
+        <h3>🔔 Notification Preferences</h3>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Browser notifications alert you to upcoming follow-ups even when the app is in the background.</p>
+        <button class="btn btn-gold btn-sm" onclick="requestNotifPermission()">Enable Browser Notifications</button>
+        <div id="notif-status" style="font-size:.76rem;color:var(--muted);margin-top:8px"></div>
+      </div>
+      <div class="set-group">
+        <h3>🔐 Change Password</h3>
+        <div class="fg"><label class="fl">Current Password</label><input type="password" id="set-cur"></div>
+        <div class="fg"><label class="fl">New Password (min 6 chars)</label><input type="password" id="set-new"></div>
+        <div class="fg"><label class="fl">Confirm New Password</label><input type="password" id="set-conf"></div>
+        <div id="pw-msg" style="font-size:.76rem;min-height:16px;margin-bottom:8px"></div>
+        <button class="btn btn-green btn-sm" onclick="changePassword()">Save New Password</button>
+      </div>
+      <div class="set-group">
+        <h3>💾 Data Management</h3>
+        <div class="row-btns">
+          <button class="btn btn-blue btn-sm" onclick="exportData()">📤 Export Backup</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('imp-file').click()">📥 Import Backup</button>
+          <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+      </div>
+      <div class="danger-zone">
+        <h3 style="margin-bottom:8px">⚠ Danger Zone</h3>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:9px">Permanently deletes all data — cannot be undone.</p>
+        <button class="btn btn-red btn-sm" onclick="clearAll()">🗑 Clear All Data</button>
+      </div>
+    </div>
+
+  </div><!-- /page-container -->
+</div><!-- /app -->
+
+<!-- ══════ NOTIFICATION PANEL ══════ -->
+<div id="notif-overlay" onclick="closeNotifPanel()"></div>
+<div id="notif-panel">
+  <div class="np-header">
+    <h3>🔔 Notifications</h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:var(--gold-pale);font-size:.68rem;padding:3px 8px;border:none;border-radius:5px;cursor:pointer" onclick="markAllNotifsRead()">Mark all read</button>
+      <button class="np-close" onclick="closeNotifPanel()">×</button>
+    </div>
+  </div>
+  <div class="np-body" id="notif-list"><div class="empty"><div class="ei">🔔</div><p>No notifications.</p></div></div>
+</div>
+
+<!-- ══════ SLIDE VIEWS ══════ -->
+
+<!-- CENTRE VIEW -->
+<div class="slide-view" id="centre-view">
+  <div class="slide-header sh-green">
+    <button class="back-btn" onclick="closeView('centre-view')">← Back</button>
+    <h2 id="cv-name"></h2><p id="cv-sub"></p>
+  </div>
+  <div class="slide-body">
+    <div class="stats-row">
+      <div class="stat-box"><div class="n" id="cv-t">0</div><div class="l">Total</div></div>
+      <div class="stat-box"><div class="n" id="cv-m">0</div><div class="l">Men</div></div>
+      <div class="stat-box"><div class="n" id="cv-w">0</div><div class="l">Women</div></div>
+    </div>
+    <div class="filter-row" id="cvf-row">
+      <button class="filter-btn active" onclick="setF('all',this,'cvf-row');cvF='all';renderCVP()">All</button>
+      <button class="filter-btn" onclick="setF('Michael',this,'cvf-row');cvF='Michael';renderCVP()">⚔ Michael</button>
+      <button class="filter-btn" onclick="setF('Raphael',this,'cvf-row');cvF='Raphael';renderCVP()">🕊 Raphael</button>
+      <button class="filter-btn" onclick="setF('Gabriel',this,'cvf-row');cvF='Gabriel';renderCVP()">🎺 Gabriel</button>
+    </div>
+    <div id="cv-people"></div>
+    <button class="btn btn-green btn-full" style="margin-top:6px" onclick="openPersonModal(currentCentreId)">+ Add Member</button>
+    <hr>
+    <button class="btn btn-ghost btn-sm" onclick="editCentre()">✏ Edit</button>
+    <button class="btn btn-red btn-sm" style="margin-left:7px" onclick="deleteCentre()">🗑 Delete Centre</button>
+  </div>
+</div>
+
+<!-- PERSON VIEW -->
+<div class="slide-view" id="person-view">
+  <div class="slide-header sh-dark">
+    <button class="back-btn" onclick="closePV()">← Back</button>
+    <h2 id="dv-name"></h2>
+    <div id="dv-tags" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;"></div>
+  </div>
+  <div class="slide-body">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('info')">📋 Info</button>
+      <button class="tab-btn" onclick="switchTab('contact')">📡 Contact</button>
+      <button class="tab-btn" onclick="switchTab('convs')">💬 Conversations</button>
+      <button class="tab-btn" onclick="switchTab('media')">📎 Media</button>
+    </div>
+
+    <!-- INFO TAB -->
+    <div class="tab-panel active" id="tab-info">
+      <div class="info-grid" id="dv-info"></div>
+      <div class="row-btns">
+        <button class="btn btn-gold btn-sm" onclick="openPersonModal(null,currentPersonId)">✏ Edit</button>
+        <button class="btn btn-green btn-sm" onclick="openConvModal(null)">+ Conversation</button>
+        <button class="btn btn-red btn-sm" onclick="deletePerson()">🗑 Delete</button>
+      </div>
+    </div>
+
+    <!-- CONTACT TAB -->
+    <div class="tab-panel" id="tab-contact">
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Quick-send opens the app with a pre-filled message. Sending is logged automatically.</p>
+      <div class="quick-contact">
+        <button class="qc-btn qc-wa" onclick="openSendModal('whatsapp')"><span class="qc-icon">💚</span>WhatsApp</button>
+        <button class="qc-btn qc-sms" onclick="openSendModal('sms')"><span class="qc-icon">📱</span>SMS</button>
+        <button class="qc-btn qc-email" onclick="openSendModal('email')"><span class="qc-icon">✉</span>Email</button>
+        <button class="qc-btn" style="background:var(--gold-pale);color:var(--brown);border:1px solid var(--gold)" onclick="openSendModal('log')"><span class="qc-icon">📝</span>Log Msg</button>
+      </div>
+      <div class="sec-head" style="margin-top:4px">📬 Message History</div>
+      <div id="person-comms"></div>
+    </div>
+
+    <!-- CONVERSATIONS TAB -->
+    <div class="tab-panel" id="tab-convs">
+      <button class="btn btn-green btn-sm btn-full" style="margin-bottom:11px" onclick="openConvModal(null)">+ Log New Conversation</button>
+      <div id="dv-convs"></div>
+    </div>
+
+    <!-- MEDIA TAB -->
+    <div class="tab-panel" id="tab-media">
+      <div class="upload-area" onclick="document.getElementById('media-upload').click()">
+        <div class="ui">📎</div>
+        <p>Tap to upload photo or document<br><span style="font-size:.68rem;opacity:.6">JPG, PNG, PDF, DOCX — max 2MB each</span></p>
+        <input type="file" id="media-upload" accept="image/*,.pdf,.docx,.doc,.txt" onchange="handleMedia(event)" multiple>
+      </div>
+      <div class="media-grid" id="media-grid"></div>
+      <div id="media-docs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="document.getElementById('lightbox').classList.remove('open')">
+  <button id="lb-close">×</button>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- Centre Modal -->
+<div class="modal-overlay" id="modal-centre">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('modal-centre')">×</button>
+    <div class="modal-title">🏛 Centre Details</div>
+    <input type="hidden" id="cm-id">
+    <div class="fg"><label class="fl">Centre Name *</label><input type="text" id="cm-name"></div>
+    <div class="fg"><label class="fl">State / Region</label><input type="text" id="cm-state"></div>
+    <div class="fg"><label class="fl">Address</label><textarea id="cm-addr" rows="2"></textarea></div>
+    <div class="fg"><label class="fl">Notes</label><textarea id="cm-notes" rows="2"></textarea></div>
+    <button class="btn btn-gold btn-full" onclick="saveCentre()">Save Centre</button>
+  </div>
+</div>
+
+<!-- Person Modal -->
+<div class="modal-overlay" id="modal-person">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('modal-person')">×</button>
+    <div class="modal-title" id="pm-title">👤 Add Member</div>
+    <input type="hidden" id="pm-id">
+    <div class="fg"><label class="fl">Full Name *</label><input type="text" id="pm-name"></div>
+    <div class="fg"><label class="fl">Centre *</label><select id="pm-centre"></select></div>
+    <div class="grid2">
+      <div class="fg"><label class="fl">Team</label>
+        <select id="pm-team"><option value="Michael">⚔ Michael</option><option value="Raphael">🕊 Raphael</option><option value="Gabriel">🎺 Gabriel</option></select>
+      </div>
+      <div class="fg"><label class="fl">Gender</label>
+        <select id="pm-gender"><option value="Male">♂ Male</option><option value="Female">♀ Female</option></select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Phone (for WhatsApp / SMS)</label><input type="tel" id="pm-phone" placeholder="e.g. 08012345678"></div>
+    <div class="fg"><label class="fl">Email Address</label><input type="email" id="pm-email" placeholder="member@example.com"></div>
+    <div class="fg"><label class="fl">Occupation</label><input type="text" id="pm-occ"></div>
+    <div class="fg"><label class="fl">Residential Area</label><input type="text" id="pm-addr"></div>
+    <div class="fg"><label class="fl">🙏 Prayer Points / Spiritual Needs</label><textarea id="pm-prayer" rows="3"></textarea></div>
+    <div class="fg"><label class="fl">Other Notes</label><textarea id="pm-notes" rows="2"></textarea></div>
+    <button class="btn btn-gold btn-full" onclick="savePerson()">Save Member</button>
+  </div>
+</div>
+
+<!-- Conversation Modal -->
+<div class="modal-overlay" id="modal-conv">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('modal-conv')">×</button>
+    <div class="modal-title">📝 Log Conversation</div>
+    <input type="hidden" id="covm-id">
+    <div class="grid2">
+      <div class="fg"><label class="fl">Date</label><input type="date" id="covm-date"></div>
+      <div class="fg"><label class="fl">Status</label>
+        <select id="covm-status"><option value="pending">⏳ Pending</option><option value="inprogress">🔄 In Progress</option><option value="done">✅ Done</option></select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Location / Occasion</label><input type="text" id="covm-loc" placeholder="e.g. Home visit, Sunday service…"></div>
+    <div class="fg"><label class="fl">Conversation Highlights</label><textarea id="covm-high" rows="4"></textarea></div>
+    <div class="fg"><label class="fl">Spiritual Observations</label><textarea id="covm-spirit" rows="3"></textarea></div>
+    <div class="fg"><label class="fl">Follow-up Action</label><textarea id="covm-action" rows="2"></textarea></div>
+    <div class="grid2">
+      <div class="fg"><label class="fl">📅 Follow-up Due Date</label><input type="date" id="covm-due"></div>
+      <div class="fg"><label class="fl">🔔 Remind Me</label>
+        <select id="covm-remind">
+          <option value="">No reminder</option>
+          <option value="0">On due date</option>
+          <option value="1">1 day before</option>
+          <option value="2">2 days before</option>
+          <option value="3">3 days before</option>
+          <option value="7">1 week before</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Calendar Event Title</label><input type="text" id="covm-evtitle"></div>
+    <button class="btn btn-gold btn-full" onclick="saveConv()">Save Conversation</button>
+  </div>
+</div>
+
+<!-- Send Message Modal -->
+<div class="modal-overlay" id="modal-send">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('modal-send')">×</button>
+    <div class="modal-title" id="send-title">💬 Send Message</div>
+    <input type="hidden" id="send-type">
+    <div class="fg"><label class="fl">Message Template</label>
+      <select id="send-template" onchange="applyTemplate()">
+        <option value="">— Choose a template —</option>
+        <option value="greeting">General Greeting</option>
+        <option value="followup">Conversation Follow-up</option>
+        <option value="prayer">Prayer Support</option>
+        <option value="reminder">Event/Meeting Reminder</option>
+        <option value="checkin">Pastoral Check-in</option>
+        <option value="encourage">Word of Encouragement</option>
+        <option value="birthday">Birthday / Special Occasion</option>
+        <option value="custom">Custom Message</option>
+      </select>
+    </div>
+    <div id="send-subject-group" class="fg" style="display:none"><label class="fl">Subject (Email)</label><input type="text" id="send-subject"></div>
+    <div class="fg"><label class="fl">Message</label><textarea id="send-body" rows="6" placeholder="Type or select a template above…"></textarea></div>
+    <div class="fg"><label class="fl">Direction</label>
+      <select id="send-dir"><option value="sent">➤ Sent (I sent this)</option><option value="received">⬇ Received (They sent this)</option></select>
+    </div>
+    <div class="fg"><label class="fl">Date</label><input type="date" id="send-date"></div>
+    <div id="send-action-btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+  </div>
+</div>
+
+<div id="toast">Saved!</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CRYPTO
+// ═══════════════════════════════════════════
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+let db={centres:[],people:[],conversations:[],communications:[],media:{},credentials:{username:'vicar',passwordHash:''},notifSeen:[]};
+let session=false;
+let currentPersonId=null,currentCentreId=null;
+let cvF='all',pF='all',mF='all';
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let reminderInterval=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+async function loadDB(){
+  try{db=JSON.parse(localStorage.getItem('vicar_v3')||'{}');}catch(e){}
+  db.centres=db.centres||[];db.people=db.people||[];db.conversations=db.conversations||[];
+  db.communications=db.communications||[];db.media=db.media||{};db.notifSeen=db.notifSeen||[];
+  if(!db.credentials||!db.credentials.passwordHash){db.credentials={username:'vicar',passwordHash:await sha256('grace2024')};saveDB();}
+}
+function saveDB(){try{localStorage.setItem('vicar_v3',JSON.stringify(db));}catch(e){toast('⚠ Storage full — delete old media files.');}}
+
+// ═══════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════
+async function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const err=document.getElementById('lerr');
+  if(!u||!p){err.textContent='Please enter username and password.';return;}
+  if(u===db.credentials.username&&(await sha256(p))===db.credentials.passwordHash){
+    session=true;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('l-pass').value='';
+    renderAll();
+    await requestNotifPermission();
+    checkReminders();
+    reminderInterval=setInterval(checkReminders,60000);
+    updateNotifBadge();
+    document.getElementById('notif-status').textContent='Status: '+(Notification.permission==='granted'?'✅ Browser notifications enabled':'⚠ Not enabled — click button above');
+    // Show PWA mode
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const modeEl = document.getElementById('pwa-mode-label');
+    if(modeEl) modeEl.textContent = isInstalled ? '📲 Installed PWA (full app mode)' : '🌐 Browser tab (not yet installed)';
+  } else {
+    err.textContent='Incorrect username or password.';
+    document.getElementById('l-pass').value='';
+  }
+}
+function doLogout(){
+  if(!confirm('Sign out?'))return;
+  clearInterval(reminderInterval);
+  session=false;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('l-user').value='';
+  document.getElementById('lerr').textContent='';
+}
+async function changePassword(){
+  const cur=document.getElementById('set-cur').value;
+  const nw=document.getElementById('set-new').value;
+  const conf=document.getElementById('set-conf').value;
+  const msg=document.getElementById('pw-msg');
+  if((await sha256(cur))!==db.credentials.passwordHash){msg.style.color='var(--red)';msg.textContent='Current password is incorrect.';return;}
+  if(nw.length<6){msg.style.color='var(--red)';msg.textContent='Password must be at least 6 characters.';return;}
+  if(nw!==conf){msg.style.color='var(--red)';msg.textContent='Passwords do not match.';return;}
+  db.credentials.passwordHash=await sha256(nw);
+  saveDB();msg.style.color='var(--green)';msg.textContent='Password updated successfully!';
+  ['set-cur','set-new','set-conf'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════
+async function requestNotifPermission(){
+  if(!('Notification' in window))return false;
+  const p=await Notification.requestPermission();
+  document.getElementById('notif-status').textContent='Status: '+(p==='granted'?'✅ Browser notifications enabled':'⚠ Permission denied — enable in browser settings');
+  return p==='granted';
+}
+
+function buildNotifications(){
+  const today=new Date();
+  const todayStr=today.toISOString().slice(0,10);
+  const alerts=[];
+  db.conversations.forEach(c=>{
+    if(c.status==='done'||!c.dueDate||!c.action)return;
+    const seenKey=c.id+':'+todayStr;
+    const dueDate=new Date(c.dueDate+'T00:00:00');
+    const remind=c.remindDays!==''&&c.remindDays!=null?parseInt(c.remindDays):null;
+    let triggerDate=dueDate;
+    if(remind!==null&&!isNaN(remind)){const d=new Date(dueDate);d.setDate(d.getDate()-remind);triggerDate=d;}
+    const triggerStr=triggerDate.toISOString().slice(0,10);
+    if(triggerStr>todayStr)return; // not yet
+    const p=db.people.find(x=>x.id===c.personId);
+    const name=p?p.name:'a member';
+    const isOverdue=c.dueDate<todayStr;
+    const daysLeft=Math.round((dueDate-today)/(86400000));
+    alerts.push({id:seenKey,convId:c.id,personId:c.personId,
+      title:isOverdue?`⚠ Overdue: ${name}`:`🔔 Reminder: ${name}`,
+      body:c.action,
+      sub:isOverdue?`Was due: ${c.dueDate}`:(daysLeft===0?'Due today':`Due in ${daysLeft} day${daysLeft!==1?'s':''}: ${c.dueDate}`),
+      overdue:isOverdue,
+      read:db.notifSeen.includes(seenKey)
+    });
+  });
+  return alerts;
+}
+
+function checkReminders(){
+  const alerts=buildNotifications();
+  const unseen=alerts.filter(a=>!a.read);
+  updateNotifBadge(unseen.length);
+  // Show browser notification for new ones
+  if(Notification.permission==='granted'){
+    unseen.forEach(a=>{
+      if(!sessionStorage.getItem('notif:'+a.id)){
+        new Notification(a.title,{body:a.body+'\n'+a.sub,icon:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✝</text></svg>'});
+        sessionStorage.setItem('notif:'+a.id,'1');
+      }
+    });
+  }
+  // In-app alert for first unseen overdue
+  const overdues=unseen.filter(a=>a.overdue);
+  if(overdues.length>0) showBannerAlert(`⚠ ${overdues.length} overdue follow-up${overdues.length>1?'s':''} — tap 🔔 to view`,'warn');
+  renderNotifPanel();
+}
+
+function updateNotifBadge(count){
+  const b=document.getElementById('notif-count');
+  if(count===undefined) count=buildNotifications().filter(a=>!a.read).length;
+  if(count>0){b.textContent=count>9?'9+':count;b.style.display='flex';b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),2400);}
+  else{b.style.display='none';}
+}
+
+function renderNotifPanel(){
+  const alerts=buildNotifications();
+  const el=document.getElementById('notif-list');
+  if(!alerts.length){el.innerHTML='<div class="empty"><div class="ei">✅</div><p>No pending notifications.</p></div>';return;}
+  alerts.sort((a,b)=>b.overdue-a.overdue);
+  el.innerHTML=alerts.map(a=>`
+    <div class="notif-item ${a.read?'':'unread'} ${a.overdue?'overdue':''}" >
+      <div class="notif-title">${a.title}</div>
+      <div class="notif-sub">🎯 ${a.body}</div>
+      <div class="notif-time">${a.sub}</div>
+      <div class="notif-actions">
+        <button class="btn btn-green btn-sm" onclick="markConvDoneFromNotif('${a.convId}')">✅ Mark Done</button>
+        <button class="btn btn-ghost btn-sm" onclick="openPersonFromNotif('${a.personId}')">👤 View Person</button>
+        ${!a.read?`<button class="btn btn-ghost btn-sm" onclick="readNotif('${a.id}')">✓ Dismiss</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function markAllNotifsRead(){
+  const alerts=buildNotifications();
+  alerts.forEach(a=>{if(!db.notifSeen.includes(a.id))db.notifSeen.push(a.id);});
+  saveDB();updateNotifBadge(0);renderNotifPanel();
+}
+function readNotif(id){if(!db.notifSeen.includes(id))db.notifSeen.push(id);saveDB();updateNotifBadge();renderNotifPanel();}
+function markConvDoneFromNotif(convId){const c=db.conversations.find(x=>x.id===convId);if(c){c.status='done';saveDB();checkReminders();renderDashboard();renderCalendar();toast('Marked done!');}}
+function openPersonFromNotif(personId){closeNotifPanel();openPersonView(personId,'convs');}
+
+function showBannerAlert(msg,type){
+  const b=document.getElementById('alert-banner');
+  const d=document.createElement('div');
+  d.className='alert-item'+(type==='warn'?' alert-warn':'');
+  d.innerHTML=`<span>${msg}</span><button class="alert-dismiss" onclick="this.parentElement.remove()">✕</button>`;
+  b.appendChild(d);setTimeout(()=>{if(d.parentNode)d.remove();},6000);
+}
+
+function toggleNotifPanel(){
+  const p=document.getElementById('notif-panel');const o=document.getElementById('notif-overlay');
+  const isOpen=p.classList.contains('open');
+  if(isOpen){p.classList.remove('open');o.classList.remove('open');}
+  else{renderNotifPanel();p.classList.add('open');o.classList.add('open');}
+}
+function closeNotifPanel(){document.getElementById('notif-panel').classList.remove('open');document.getElementById('notif-overlay').classList.remove('open');}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+let currentPage='dashboard';
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b=>{if(b.getAttribute('onclick').includes("'"+name+"'"))b.classList.add('active');});
+  currentPage=name;
+  if(name==='dashboard')renderDashboard();
+  if(name==='centres')renderCentres();
+  if(name==='people')renderPeople();
+  if(name==='messages')renderMessages();
+  if(name==='calendar')renderCalendar();
+}
+function openView(id){document.getElementById(id).classList.add('open');}
+function closeView(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function setF(val,btn,rowId){document.querySelectorAll('#'+rowId+' .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function switchTab(n){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick').includes("'"+n+"'")));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300);}
+function renderAll(){renderDashboard();renderCentres();renderPeople();renderMessages();renderCalendar();}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('s-centres').textContent=db.centres.length;
+  document.getElementById('s-people').textContent=db.people.length;
+  const pend=db.conversations.filter(c=>c.status==='pending'&&c.action);
+  document.getElementById('s-pending').textContent=pend.length;
+  const sorted=[...db.conversations].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const rc=document.getElementById('d-recent');
+  if(!sorted.length){rc.innerHTML='<div class="empty"><div class="ei">📝</div><p>No conversations yet.</p></div>';}
+  else rc.innerHTML=sorted.map(c=>{
+    const p=db.people.find(x=>x.id===c.personId);
+    const ctr=p?db.centres.find(x=>x.id===p.centreId):null;
+    return `<div class="card" onclick="openPersonView('${c.personId}','convs')">
+      <div class="card-title">${p?p.name:'Unknown'}</div>
+      <div class="card-sub">${c.date}${ctr?' · '+ctr.name:''}${c.location?' · '+c.location:''}</div>
+      <div style="font-size:.81rem;color:var(--text);margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${c.highlights||'(no highlights)'}</div>
+    </div>`;
+  }).join('');
+  const pendEl=document.getElementById('d-pending');
+  const today=new Date().toISOString().slice(0,10);
+  const plist=pend.sort((a,b)=>(a.dueDate||a.date).localeCompare(b.dueDate||b.date));
+  if(!plist.length){pendEl.innerHTML='<div class="empty"><div class="ei">✅</div><p>All caught up!</p></div>';}
+  else pendEl.innerHTML=plist.map(c=>{
+    const p=db.people.find(x=>x.id===c.personId);
+    const od=c.dueDate&&c.dueDate<today;
+    return `<div class="card" onclick="openPersonView('${c.personId}','convs')" style="${od?'border-left:3px solid var(--red2)':''}">
+      <div class="card-title">${p?p.name:'Unknown'} <span style="font-size:.7rem;color:${od?'var(--red2)':'var(--muted)'}">${c.dueDate?`${od?'⚠ Overdue':'Due'}: ${c.dueDate}`:c.date}</span></div>
+      <div style="font-size:.8rem;color:var(--red);margin-top:2px">🎯 ${c.action}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  CENTRES
+// ═══════════════════════════════════════════
+function renderCentres(){
+  const el=document.getElementById('centres-list');
+  if(!db.centres.length){el.innerHTML='<div class="empty"><div class="ei">🏛</div><p>No centres yet.</p></div>';return;}
+  el.innerHTML=db.centres.map(c=>{
+    const n=db.people.filter(p=>p.centreId===c.id).length;
+    return `<div class="ccard" onclick="openCentreView('${c.id}')">
+      <div><div style="font-family:'Cormorant Garamond',serif;font-size:1.03rem;font-weight:700">${c.name}</div>
+      <div style="font-size:.73rem;color:var(--muted)">${c.state?c.state+' · ':''}${n} member${n!==1?'s':''}</div></div>
+      <span style="color:var(--gold);font-size:1.15rem">›</span>
+    </div>`;
+  }).join('');
+}
+function openCentreModal(id){
+  const c=id?db.centres.find(x=>x.id===id):null;
+  document.getElementById('cm-id').value=id||'';
+  document.getElementById('cm-name').value=c?c.name:'';
+  document.getElementById('cm-state').value=c?c.state||'':'';
+  document.getElementById('cm-addr').value=c?c.address||'':'';
+  document.getElementById('cm-notes').value=c?c.notes||'':'';
+  openModal('modal-centre');
+}
+function saveCentre(){
+  const name=document.getElementById('cm-name').value.trim();
+  if(!name){alert('Name required.');return;}
+  const id=document.getElementById('cm-id').value||uid();
+  const ex=db.centres.find(c=>c.id===id);
+  const data={id,name,state:document.getElementById('cm-state').value.trim(),address:document.getElementById('cm-addr').value.trim(),notes:document.getElementById('cm-notes').value.trim()};
+  if(ex)Object.assign(ex,data);else db.centres.push(data);
+  saveDB();closeModal('modal-centre');renderCentres();toast('Centre saved!');
+}
+function openCentreView(id){
+  currentCentreId=id;cvF='all';
+  const c=db.centres.find(x=>x.id===id);
+  document.getElementById('cv-name').textContent=c.name;
+  document.getElementById('cv-sub').textContent=[c.state,c.address].filter(Boolean).join(' · ')||'';
+  document.querySelectorAll('#cvf-row .filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderCVP();openView('centre-view');
+}
+function editCentre(){closeView('centre-view');openCentreModal(currentCentreId);}
+function deleteCentre(){
+  const c=db.centres.find(x=>x.id===currentCentreId);
+  if(!confirm(`Delete "${c.name}"?`))return;
+  db.people.filter(p=>p.centreId===currentCentreId).forEach(p=>{db.conversations=db.conversations.filter(c=>c.personId!==p.id);db.communications=db.communications.filter(c=>c.personId!==p.id);delete db.media[p.id];});
+  db.people=db.people.filter(p=>p.centreId!==currentCentreId);
+  db.centres=db.centres.filter(x=>x.id!==currentCentreId);
+  saveDB();closeView('centre-view');renderAll();toast('Centre deleted.');
+}
+function renderCVP(){
+  let m=db.people.filter(p=>p.centreId===currentCentreId);
+  document.getElementById('cv-t').textContent=m.length;
+  document.getElementById('cv-m').textContent=m.filter(p=>p.gender==='Male').length;
+  document.getElementById('cv-w').textContent=m.filter(p=>p.gender==='Female').length;
+  if(cvF!=='all')m=m.filter(p=>p.team===cvF);
+  const el=document.getElementById('cv-people');
+  if(!m.length){el.innerHTML='<div class="empty"><div class="ei">👤</div><p>No members found.</p></div>';return;}
+  const teams=cvF==='all'?['Michael','Raphael','Gabriel']:[cvF];
+  let html='';
+  teams.forEach(t=>{
+    const tm=m.filter(p=>p.team===t);if(!tm.length)return;
+    html+=`<div style="margin-bottom:13px"><div class="team-header t-${t.toLowerCase()}">${t==='Michael'?'⚔':t==='Raphael'?'🕊':'🎺'} Team ${t} <span style="margin-left:auto;font-weight:400;font-size:.72rem">${tm.length}</span></div>`;
+    ['Male','Female'].forEach(g=>{const gm=tm.filter(p=>p.gender===g);if(!gm.length)return;html+=`<div class="gender-label">${g==='Male'?'♂ Men':'♀ Women'} (${gm.length})</div>${gm.map(p=>pCard(p)).join('')}`;});
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════
+//  PEOPLE
+// ═══════════════════════════════════════════
+function renderPeople(){
+  let m=[...db.people];
+  if(['Michael','Raphael','Gabriel'].includes(pF))m=m.filter(p=>p.team===pF);
+  else if(pF==='Male'||pF==='Female')m=m.filter(p=>p.gender===pF);
+  m.sort((a,b)=>a.name.localeCompare(b.name));
+  const el=document.getElementById('people-list');
+  if(!m.length){el.innerHTML='<div class="empty"><div class="ei">👥</div><p>No members. Tap + to add.</p></div>';return;}
+  el.innerHTML=m.map(p=>pCard(p)).join('');
+}
+function pCard(p){
+  const ctr=db.centres.find(c=>c.id===p.centreId);
+  const nc=db.conversations.filter(c=>c.personId===p.id).length;
+  const np=db.conversations.filter(c=>c.personId===p.id&&c.status==='pending'&&c.action).length;
+  const ph=db.media[p.id]&&db.media[p.id].find(m=>m.type==='image');
+  return `<div class="card" onclick="openPersonView('${p.id}','info')">
+    <div style="display:flex;align-items:center;gap:9px">
+      <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border)">
+        ${ph?`<img src="${ph.data}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:1rem">${p.gender==='Female'?'👩':'👨'}</span>`}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="card-title">${p.name}${np?` <span style="color:var(--red2);font-size:.68rem">⚠${np}</span>`:''}${nc?` <span style="color:var(--muted);font-size:.68rem">💬${nc}</span>`:''}</div>
+        <div class="card-sub">${p.phone||'No phone'} · ${p.occupation||'—'}</div>
+      </div>
+    </div>
+    <div class="card-tags" style="margin-top:7px">
+      <span class="tag ${p.team.toLowerCase()}">${p.team==='Michael'?'⚔':p.team==='Raphael'?'🕊':'🎺'} ${p.team}</span>
+      <span class="tag ${p.gender==='Male'?'male':'female'}">${p.gender==='Male'?'♂':'♀'} ${p.gender}</span>
+      ${ctr?`<span class="tag centre">${ctr.name}</span>`:''}
+      ${p.email?'<span style="font-size:.64rem;color:var(--email)">✉</span>':''}
+    </div>
+  </div>`;
+}
+function fillCentreSelect(sel){
+  document.getElementById('pm-centre').innerHTML=db.centres.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${c.name}</option>`).join('');
+}
+function openPersonModal(centreId,personId){
+  const p=personId?db.people.find(x=>x.id===personId):null;
+  document.getElementById('pm-title').textContent=p?'✏ Edit Member':'👤 Add Member';
+  document.getElementById('pm-id').value=personId||'';
+  fillCentreSelect(p?p.centreId:centreId||(db.centres[0]&&db.centres[0].id)||'');
+  ['name','phone','email','occ','addr','prayer','notes'].forEach(f=>document.getElementById('pm-'+f).value=p?p[f==='occ'?'occupation':f==='addr'?'address':f]||'':'');
+  document.getElementById('pm-team').value=p?p.team:'Michael';
+  document.getElementById('pm-gender').value=p?p.gender:'Male';
+  closeView('person-view');openModal('modal-person');
+}
+function savePerson(){
+  const name=document.getElementById('pm-name').value.trim();
+  if(!name){alert('Name required.');return;}
+  const centreId=document.getElementById('pm-centre').value;
+  if(!centreId){alert('Please add a centre first.');return;}
+  const id=document.getElementById('pm-id').value||uid();
+  const ex=db.people.find(p=>p.id===id);
+  const data={id,name,centreId,team:document.getElementById('pm-team').value,gender:document.getElementById('pm-gender').value,
+    phone:document.getElementById('pm-phone').value.trim(),email:document.getElementById('pm-email').value.trim(),
+    occupation:document.getElementById('pm-occ').value.trim(),address:document.getElementById('pm-addr').value.trim(),
+    prayer:document.getElementById('pm-prayer').value.trim(),notes:document.getElementById('pm-notes').value.trim(),
+    created:ex?ex.created:new Date().toISOString()};
+  if(ex)Object.assign(ex,data);else db.people.push(data);
+  saveDB();closeModal('modal-person');toast('Member saved!');renderAll();
+  if(currentPersonId===id)openPersonView(id,'info');
+  if(currentCentreId)renderCVP();
+}
+
+// ═══════════════════════════════════════════
+//  PERSON VIEW
+// ═══════════════════════════════════════════
+function openPersonView(personId,tab){
+  currentPersonId=personId;
+  const p=db.people.find(x=>x.id===personId);if(!p)return;
+  const ctr=db.centres.find(c=>c.id===p.centreId);
+  document.getElementById('dv-name').textContent=p.name;
+  document.getElementById('dv-tags').innerHTML=`
+    <span class="tag ${p.team.toLowerCase()}">${p.team==='Michael'?'⚔':p.team==='Raphael'?'🕊':'🎺'} ${p.team}</span>
+    <span class="tag ${p.gender==='Male'?'male':'female'}">${p.gender==='Male'?'♂':'♀'} ${p.gender}</span>
+    ${ctr?`<span class="tag centre">${ctr.name}</span>`:''}`;
+  document.getElementById('dv-info').innerHTML=
+    [['📞 Phone',p.phone||'—'],['✉ Email',p.email||'—'],['💼 Occupation',p.occupation||'—'],['📍 Address',p.address||'—'],['🏛 Centre',ctr?ctr.name:'—'],['👥 Team',p.team]]
+    .map(([l,v])=>`<div class="info-item"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')+
+    (p.prayer?`<div class="info-item" style="grid-column:1/-1"><div class="lbl">🙏 Prayer Points</div><div class="val">${p.prayer}</div></div>`:'')+
+    (p.notes?`<div class="info-item" style="grid-column:1/-1"><div class="lbl">📋 Notes</div><div class="val">${p.notes}</div></div>`:'');
+  renderConvs();renderMedia();renderPersonComms();
+  switchTab(tab||'info');openView('person-view');
+}
+function closePV(){
+  closeView('person-view');currentPersonId=null;
+  if(currentPage==='people')renderPeople();
+  if(currentPage==='dashboard')renderDashboard();
+  if(currentCentreId)renderCVP();
+}
+function deletePerson(){
+  const p=db.people.find(x=>x.id===currentPersonId);
+  if(!confirm(`Delete ${p.name}?`))return;
+  db.people=db.people.filter(x=>x.id!==currentPersonId);
+  db.conversations=db.conversations.filter(c=>c.personId!==currentPersonId);
+  db.communications=db.communications.filter(c=>c.personId!==currentPersonId);
+  delete db.media[currentPersonId];
+  saveDB();closePV();renderAll();toast('Member deleted.');
+}
+
+// ═══════════════════════════════════════════
+//  CONVERSATIONS
+// ═══════════════════════════════════════════
+function openConvModal(convId){
+  const c=convId?db.conversations.find(x=>x.id===convId):null;
+  const p=db.people.find(x=>x.id===currentPersonId);
+  document.getElementById('covm-id').value=convId||'';
+  document.getElementById('covm-date').value=c?c.date:new Date().toISOString().slice(0,10);
+  document.getElementById('covm-loc').value=c?c.location||'':'';
+  document.getElementById('covm-high').value=c?c.highlights||'':'';
+  document.getElementById('covm-spirit').value=c?c.spiritual||'':'';
+  document.getElementById('covm-action').value=c?c.action||'':'';
+  document.getElementById('covm-due').value=c?c.dueDate||'':'';
+  document.getElementById('covm-status').value=c?c.status||'pending':'pending';
+  document.getElementById('covm-evtitle').value=c?c.eventTitle||'':(p?'Follow-up: '+p.name:'');
+  document.getElementById('covm-remind').value=c&&c.remindDays!=null?String(c.remindDays):'1';
+  openModal('modal-conv');
+}
+function saveConv(){
+  const id=document.getElementById('covm-id').value||uid();
+  const ex=db.conversations.find(c=>c.id===id);
+  const p=db.people.find(x=>x.id===currentPersonId);
+  const remVal=document.getElementById('covm-remind').value;
+  const data={id,personId:currentPersonId,
+    date:document.getElementById('covm-date').value,
+    location:document.getElementById('covm-loc').value.trim(),
+    highlights:document.getElementById('covm-high').value.trim(),
+    spiritual:document.getElementById('covm-spirit').value.trim(),
+    action:document.getElementById('covm-action').value.trim(),
+    dueDate:document.getElementById('covm-due').value,
+    status:document.getElementById('covm-status').value,
+    eventTitle:document.getElementById('covm-evtitle').value.trim()||(p?'Follow-up: '+p.name:''),
+    remindDays:remVal!==''?parseInt(remVal):null,
+    created:ex?ex.created:new Date().toISOString()};
+  if(ex)Object.assign(ex,data);else db.conversations.push(data);
+  saveDB();closeModal('modal-conv');toast('Conversation saved!');
+  renderConvs();renderDashboard();renderCalendar();checkReminders();
+}
+function renderConvs(){
+  const convs=db.conversations.filter(c=>c.personId===currentPersonId).sort((a,b)=>b.date.localeCompare(a.date));
+  const el=document.getElementById('dv-convs');
+  if(!convs.length){el.innerHTML='<div class="empty"><div class="ei">💬</div><p>No conversations yet.</p></div>';return;}
+  const sl={pending:'sp',inprogress:'si',done:'sd'};
+  const st={pending:'⏳ Pending',inprogress:'🔄 In Progress',done:'✅ Done'};
+  el.innerHTML=convs.map(c=>`<div class="conv-entry">
+    <div class="conv-date"><span>${c.date}${c.location?' · '+c.location:''}</span><span class="sbadge ${sl[c.status]||'sp'}">${st[c.status]||''}</span></div>
+    ${c.highlights?`<div class="conv-sec-title">Highlights</div><div class="conv-text">${c.highlights}</div>`:''}
+    ${c.spiritual?`<div class="conv-sec-title">Spiritual Observations</div><div class="conv-text">${c.spiritual}</div>`:''}
+    ${c.action?`<div class="conv-sec-title">Follow-up Action</div><div class="action-pill">🎯 ${c.action}</div>${c.dueDate?`<span style="font-size:.7rem;color:var(--muted);margin-left:5px">Due: ${c.dueDate}</span>`:''}`:''}
+    ${c.remindDays!=null&&c.dueDate?`<div style="font-size:.68rem;color:var(--gold);margin-top:3px">🔔 Reminder set${c.remindDays===0?' on due date':' '+c.remindDays+' day'+(c.remindDays!==1?'s':'')+ ' before'}</div>`:''}
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-ghost btn-sm" onclick="openConvModal('${c.id}')">✏</button>
+      ${c.status!=='done'?`<button class="btn btn-green btn-sm" onclick="markConvDone('${c.id}')">✅ Done</button>`:''}
+      ${c.dueDate&&c.action?`<button class="btn btn-blue btn-sm" onclick="exportSingleICS('${c.id}')">📅 .ics</button><button class="btn btn-blue btn-sm" onclick="openGCal('${c.id}')">📆 GCal</button>`:''}
+      <button class="btn btn-red btn-sm" onclick="delConv('${c.id}')">🗑</button>
+    </div>
+  </div>`).join('');
+}
+function markConvDone(id){const c=db.conversations.find(x=>x.id===id);if(c){c.status='done';saveDB();renderConvs();renderDashboard();renderCalendar();checkReminders();toast('Done!');}}
+function delConv(id){if(!confirm('Delete conversation?'))return;db.conversations=db.conversations.filter(c=>c.id!==id);saveDB();renderConvs();renderDashboard();renderCalendar();checkReminders();toast('Deleted.');}
+
+// ═══════════════════════════════════════════
+//  COMMUNICATIONS (WhatsApp / SMS / Email)
+// ═══════════════════════════════════════════
+const TEMPLATES={
+  greeting:(n)=>`Dear ${n},\n\nGrace and peace be with you. I am reaching out to check on you and let you know that you remain in my prayers. How are you doing?\n\nYours in Christ,\n[Your Name]`,
+  followup:(n)=>`Dear ${n},\n\nI am following up on our recent conversation. I trust you are doing well. Please let me know how things are going and if there is anything I can do to support you.\n\nYours in Christ,\n[Your Name]`,
+  prayer:(n)=>`Dear ${n},\n\nI want you to know that you are being remembered in prayer today. May God's grace and peace surround you and your family.\n\nYours in Christ,\n[Your Name]`,
+  reminder:(n)=>`Dear ${n},\n\nThis is a kind reminder about our upcoming [event/meeting]. We look forward to seeing you and worshipping together.\n\nYours in Christ,\n[Your Name]`,
+  checkin:(n)=>`Dear ${n},\n\nIt has been a while since we last connected and I wanted to reach out. How are you doing? Please feel free to reach out anytime you need support or prayer.\n\nYours in Christ,\n[Your Name]`,
+  encourage:(n)=>`Dear ${n},\n\nI am thinking of you today and wanted to share a word of encouragement. "Be strong and courageous. Do not be afraid... for the Lord your God goes with you." (Joshua 1:9)\n\nBlessings,\n[Your Name]`,
+  birthday:(n)=>`Dear ${n},\n\nWarmest greetings on this special day! May God shower you with His blessings, good health, and joy. We thank God for your life and the blessing you are to our community.\n\nWith blessings,\n[Your Name]`,
+  custom:()=>'',
+};
+
+function openSendModal(type){
+  const p=db.people.find(x=>x.id===currentPersonId);
+  document.getElementById('send-type').value=type;
+  const titles={whatsapp:'💚 Send WhatsApp Message',sms:'📱 Send SMS Message',email:'✉ Send Email',log:'📝 Log Received Message'};
+  document.getElementById('send-title').textContent=titles[type]||'💬 Message';
+  document.getElementById('send-subject-group').style.display=type==='email'?'block':'none';
+  document.getElementById('send-subject').value=p?'Pastoral message for '+p.name:'';
+  document.getElementById('send-template').value='';
+  document.getElementById('send-body').value='';
+  document.getElementById('send-dir').value=type==='log'?'received':'sent';
+  document.getElementById('send-date').value=new Date().toISOString().slice(0,10);
+  // Action buttons
+  const btns=document.getElementById('send-action-btns');
+  if(type==='whatsapp')btns.innerHTML=`<button class="btn btn-wa btn-full" onclick="sendMessage('whatsapp')">💚 Open WhatsApp & Log</button>`;
+  else if(type==='sms')btns.innerHTML=`<button class="btn btn-sms btn-full" onclick="sendMessage('sms')">📱 Open SMS & Log</button>`;
+  else if(type==='email')btns.innerHTML=`<button class="btn btn-email btn-full" onclick="sendMessage('email')">✉ Open Email & Log</button>`;
+  else btns.innerHTML=`<button class="btn btn-gold btn-full" onclick="sendMessage('log')">📝 Save to Log</button>`;
+  openModal('modal-send');
+}
+
+function applyTemplate(){
+  const tval=document.getElementById('send-template').value;
+  if(!tval)return;
+  const p=db.people.find(x=>x.id===currentPersonId);
+  const name=p?p.name.split(' ')[0]:'Brother/Sister';
+  document.getElementById('send-body').value=(TEMPLATES[tval]||TEMPLATES.custom)(name);
+}
+
+function fmtPhone(phone){
+  if(!phone)return null;
+  let n=phone.replace(/\D/g,'');
+  if(n.startsWith('0'))n='234'+n.slice(1);
+  if(!n.startsWith('234')&&n.length<=11)n='234'+n;
+  return n;
+}
+
+function sendMessage(type){
+  const p=db.people.find(x=>x.id===currentPersonId);
+  const body=document.getElementById('send-body').value.trim();
+  const subject=document.getElementById('send-subject').value.trim();
+  const dir=document.getElementById('send-dir').value;
+  const date=document.getElementById('send-date').value;
+  if(!body){alert('Please enter a message.');return;}
+  // Open app
+  if(type==='whatsapp'){
+    const num=fmtPhone(p&&p.phone);
+    if(!num){alert('No phone number saved for this person. Save it in their profile first.');return;}
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(body)}`,'_blank');
+  } else if(type==='sms'){
+    const num=fmtPhone(p&&p.phone);
+    if(!num){alert('No phone number saved for this person.');return;}
+    window.open(`sms:+${num}?body=${encodeURIComponent(body)}`,'_blank');
+  } else if(type==='email'){
+    const email=p&&p.email;
+    if(!email){alert('No email address saved for this person. Save it in their profile first.');return;}
+    window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,'_blank');
+  }
+  // Log it
+  const comm={id:uid(),personId:currentPersonId,type,direction:dir,date,message:body,subject:subject||null,created:new Date().toISOString()};
+  db.communications.push(comm);
+  saveDB();closeModal('modal-send');renderPersonComms();renderMessages();toast('Message logged!');
+}
+
+function renderPersonComms(){
+  const comms=db.communications.filter(c=>c.personId===currentPersonId).sort((a,b)=>b.date.localeCompare(a.date));
+  const el=document.getElementById('person-comms');
+  if(!comms.length){el.innerHTML='<div class="empty"><div class="ei">📬</div><p>No messages logged yet.</p></div>';return;}
+  el.innerHTML=comms.map(c=>commEntry(c)).join('');
+}
+
+function commEntry(c){
+  const p=db.people.find(x=>x.id===c.personId);
+  const icons={whatsapp:'💚',sms:'📱',email:'✉'};
+  const labels={whatsapp:'WhatsApp',sms:'SMS',email:'Email'};
+  return `<div class="comm-entry">
+    <div class="comm-icon comm-${c.type}">${icons[c.type]||'💬'}</div>
+    <div class="comm-body">
+      <div class="comm-meta">
+        <span class="comm-type" style="color:${c.type==='whatsapp'?'var(--wa)':c.type==='sms'?'var(--sms)':'var(--email)'}">${labels[c.type]||c.type}</span>
+        <div style="display:flex;gap:4px;align-items:center">
+          <span class="comm-dir ${c.direction==='sent'?'dir-sent':'dir-recv'}">${c.direction==='sent'?'➤ Sent':'⬇ Recv'}</span>
+          <span class="comm-date">${c.date}</span>
+        </div>
+      </div>
+      ${c.subject?`<div style="font-size:.74rem;font-weight:700;color:var(--brown);margin-bottom:2px">Re: ${c.subject}</div>`:''}
+      <div class="comm-msg">${c.message}</div>
+    </div>
+    <button class="btn btn-red btn-sm" style="align-self:flex-start;margin-left:4px" onclick="deleteComm('${c.id}')">✕</button>
+  </div>`;
+}
+
+function deleteComm(id){
+  if(!confirm('Delete this message log?'))return;
+  db.communications=db.communications.filter(c=>c.id!==id);
+  saveDB();renderPersonComms();renderMessages();toast('Deleted.');
+}
+
+// GLOBAL MESSAGES PAGE
+function renderMessages(){
+  let comms=[...db.communications];
+  if(mF==='whatsapp'||mF==='sms'||mF==='email')comms=comms.filter(c=>c.type===mF);
+  else if(mF==='sent'||mF==='received')comms=comms.filter(c=>c.direction===(mF==='received'?'received':'sent'));
+  comms.sort((a,b)=>b.date.localeCompare(a.date));
+  const el=document.getElementById('messages-list');
+  if(!comms.length){el.innerHTML='<div class="empty"><div class="ei">💬</div><p>No messages yet. Open a person\'s contact tab to send.</p></div>';return;}
+  el.innerHTML=comms.map(c=>{
+    const p=db.people.find(x=>x.id===c.personId);
+    const icons={whatsapp:'💚',sms:'📱',email:'✉'};
+    const labels={whatsapp:'WhatsApp',sms:'SMS',email:'Email'};
+    return `<div class="comm-entry card" onclick="openPersonView('${c.personId}','contact')" style="cursor:pointer">
+      <div class="comm-icon comm-${c.type}">${icons[c.type]||'💬'}</div>
+      <div class="comm-body">
+        <div class="comm-meta">
+          <div style="display:flex;gap:5px;align-items:center">
+            <span class="comm-type" style="color:${c.type==='whatsapp'?'var(--wa)':c.type==='sms'?'var(--sms)':'var(--email)'}">${labels[c.type]}</span>
+            <span style="font-size:.82rem;font-weight:700;color:var(--deep)">${p?p.name:'Unknown'}</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <span class="comm-dir ${c.direction==='sent'?'dir-sent':'dir-recv'}">${c.direction==='sent'?'➤':'⬇'}</span>
+            <span class="comm-date">${c.date}</span>
+          </div>
+        </div>
+        ${c.subject?`<div style="font-size:.72rem;font-weight:700;color:var(--brown)">Re: ${c.subject}</div>`:''}
+        <div class="comm-msg">${c.message}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  CALENDAR
+// ═══════════════════════════════════════════
+function calMove(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-label').textContent=months[calMonth]+' '+calYear;
+  const todayStr=new Date().toISOString().slice(0,10);
+  const evInMonth=db.conversations.filter(c=>c.dueDate&&c.dueDate.startsWith(`${calYear}-${String(calMonth+1).padStart(2,'0')}`));
+  const evDays=new Map();
+  evInMonth.forEach(c=>{const d=parseInt(c.dueDate.slice(8,10));evDays.set(d,(evDays.get(d)||0)+1);});
+  const overdueDays=new Set(db.conversations.filter(c=>c.dueDate&&c.dueDate<todayStr&&c.status!=='done').map(c=>parseInt(c.dueDate.slice(8,10))));
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const prev=new Date(calYear,calMonth,0).getDate();
+  let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  for(let i=firstDay-1;i>=0;i--)html+=`<div class="cal-day om">${prev-i}</div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=ds===todayStr;const hasEv=evDays.has(d);const isOd=overdueDays.has(d)&&ds<todayStr;
+    html+=`<div class="cal-day${isToday?' today':''}${hasEv?' hev':''}${isOd?' hod':''}" ${hasEv?`onclick="scrollToCalEvent('${ds}')"`:''} title="${hasEv?evDays.get(d)+' follow-up(s)':''}">${d}</div>`;
+  }
+  const remain=(7-(firstDay+daysInMonth)%7)%7;
+  for(let i=1;i<=remain;i++)html+=`<div class="cal-day om">${i}</div>`;
+  document.getElementById('cal-grid').innerHTML=html;
+  const upcoming=db.conversations.filter(c=>c.dueDate&&c.action&&c.status!=='done').sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,25);
+  const el=document.getElementById('cal-events');
+  if(!upcoming.length){el.innerHTML='<div class="empty"><div class="ei">📅</div><p>No upcoming follow-ups with due dates.</p></div>';return;}
+  el.innerHTML=upcoming.map(c=>{
+    const p=db.people.find(x=>x.id===c.personId);const ctr=p?db.centres.find(x=>x.id===p.centreId):null;
+    const od=c.dueDate<todayStr;
+    return `<div class="event-item ${od?'ov':''}" id="ev-${c.dueDate}">
+      <div class="ev-date" style="${od?'color:var(--red2)':''}">📅 ${c.dueDate}${od?' ⚠ OVERDUE':''}</div>
+      <div class="ev-title">${c.eventTitle||'Follow-up'}</div>
+      <div class="ev-person">${p?p.name:'?'}${ctr?' · '+ctr.name:''}</div>
+      <div style="font-size:.76rem;color:var(--brown);margin-top:3px">🎯 ${c.action}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">
+        <button class="btn btn-blue btn-sm" onclick="exportSingleICS('${c.id}')">📥 .ics</button>
+        <button class="btn btn-blue btn-sm" onclick="openGCal('${c.id}')">📆 GCal</button>
+        <button class="btn btn-green btn-sm" onclick="markConvDoneFromNotif('${c.id}')">✅ Done</button>
+        <button class="btn btn-ghost btn-sm" onclick="openPersonView('${c.personId}','convs')">👤 View</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function scrollToCalEvent(ds){const el=document.getElementById('ev-'+ds);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}
+
+// ICS
+function icsDate(d){return d.replace(/-/g,'')+'T090000Z';}
+function buildICS(evs){
+  const l=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pastoral Companion//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  evs.forEach(e=>{l.push('BEGIN:VEVENT','UID:'+e.id+'@pc','DTSTART:'+icsDate(e.dueDate),'DTEND:'+e.dueDate.replace(/-/g,'')+'T100000Z','SUMMARY:'+e.title.replace(/,/g,'\\,'),'DESCRIPTION:'+e.desc.replace(/\n/g,'\\n').slice(0,400),'END:VEVENT');});
+  l.push('END:VCALENDAR');return l.join('\r\n');
+}
+function dlICS(content,name){const b=new Blob([content],{type:'text/calendar'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+function exportSingleICS(convId){
+  const c=db.conversations.find(x=>x.id===convId);if(!c||!c.dueDate){toast('No due date set.');return;}
+  const p=db.people.find(x=>x.id===c.personId);
+  dlICS(buildICS([{id:c.id,dueDate:c.dueDate,title:c.eventTitle||(p?'Follow-up: '+p.name:'Pastoral Follow-up'),desc:(c.action?'Action: '+c.action+'\n\n':'')+(c.highlights||'')}]),'followup.ics');
+  toast('.ics downloaded!');
+}
+function openGCal(convId){
+  const c=db.conversations.find(x=>x.id===convId);if(!c||!c.dueDate){toast('No due date.');return;}
+  const p=db.people.find(x=>x.id===c.personId);
+  const t=encodeURIComponent(c.eventTitle||(p?'Follow-up: '+p.name:'Pastoral Follow-up'));
+  const d=encodeURIComponent(c.dueDate.replace(/-/g,'')+'T090000Z/'+c.dueDate.replace(/-/g,'')+'T100000Z');
+  const desc=encodeURIComponent((c.action?'Action: '+c.action+'\n':'')+(c.highlights||''));
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${t}&dates=${d}&details=${desc}`,'_blank');
+}
+function exportAllICS(){
+  const evs=db.conversations.filter(c=>c.dueDate&&c.action&&c.status!=='done').map(c=>{const p=db.people.find(x=>x.id===c.personId);return{id:c.id,dueDate:c.dueDate,title:c.eventTitle||(p?'Follow-up: '+p.name:'Pastoral Follow-up'),desc:(c.action?'Action: '+c.action+'\n\n':'')+(c.highlights||'')};});
+  if(!evs.length){toast('No pending follow-ups with due dates.');return;}
+  dlICS(buildICS(evs),'all-followups.ics');toast(evs.length+' events exported!');
+}
+function exportAllGCal(){const f=db.conversations.find(c=>c.dueDate&&c.action&&c.status!=='done');if(!f){toast('No pending follow-ups.');return;}openGCal(f.id);}
+
+// ═══════════════════════════════════════════
+//  MEDIA
+// ═══════════════════════════════════════════
+async function handleMedia(e){
+  const files=Array.from(e.target.files);
+  if(!db.media[currentPersonId])db.media[currentPersonId]=[];
+  for(const f of files){
+    if(f.size>2097152){toast('Too large (max 2MB): '+f.name);continue;}
+    const isImg=f.type.startsWith('image/');
+    const data=await new Promise(res=>{
+      if(isImg){
+        const img=new Image();const fr=new FileReader();
+        fr.onload=ev=>{img.src=ev.target.result;};
+        img.onload=()=>{const c=document.createElement('canvas');const M=600;let w=img.width,h=img.height;if(w>M||h>M){if(w>h){h=Math.round(h*M/w);w=M;}else{w=Math.round(w*M/h);h=M;}}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.8));};
+        fr.readAsDataURL(f);
+      }else{const fr=new FileReader();fr.onload=ev=>res(ev.target.result);fr.readAsDataURL(f);}
+    });
+    db.media[currentPersonId].push({id:uid(),name:f.name,type:isImg?'image':'doc',data,size:f.size,uploaded:new Date().toISOString()});
+  }
+  saveDB();renderMedia();renderPeople();e.target.value='';
+}
+function renderMedia(){
+  const m=db.media[currentPersonId]||[];
+  const imgs=m.filter(x=>x.type==='image');const docs=m.filter(x=>x.type==='doc');
+  document.getElementById('media-grid').innerHTML=imgs.map(x=>`<div class="media-thumb"><img src="${x.data}" alt="${x.name}" onclick="openLB('${x.id}')"><button class="media-del" onclick="event.stopPropagation();delMedia('${x.id}')">✕</button></div>`).join('');
+  const de=document.getElementById('media-docs');
+  de.innerHTML=docs.map(x=>`<div class="media-doc"><div style="font-size:1.4rem">${docIcon(x.name)}</div><div style="flex:1;min-width:0"><div style="font-size:.8rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.name}</div><div style="font-size:.68rem;color:var(--muted)">${(x.size/1024).toFixed(1)} KB</div></div><button class="btn btn-gold btn-sm" onclick="dlMedia('${x.id}')">⬇</button><button class="btn btn-red btn-sm" onclick="delMedia('${x.id}')">✕</button></div>`).join('');
+}
+function docIcon(n){const e=n.split('.').pop().toLowerCase();return {pdf:'📄',docx:'📝',doc:'📝',txt:'📃',xlsx:'📊',csv:'📊',pptx:'📊'}[e]||'📎';}
+function openLB(id){const m=(db.media[currentPersonId]||[]).find(x=>x.id===id);if(m){document.getElementById('lb-img').src=m.data;document.getElementById('lightbox').classList.add('open');}}
+function dlMedia(id){const m=(db.media[currentPersonId]||[]).find(x=>x.id===id);if(m){const a=document.createElement('a');a.href=m.data;a.download=m.name;a.click();}}
+function delMedia(id){if(!confirm('Remove file?'))return;db.media[currentPersonId]=(db.media[currentPersonId]||[]).filter(m=>m.id!==id);saveDB();renderMedia();renderPeople();toast('Removed.');}
+
+// ═══════════════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════════════
+function doSearch(){
+  const q=document.getElementById('sq').value.trim().toLowerCase();
+  const el=document.getElementById('search-results');
+  if(!q){el.innerHTML='<div class="empty"><div class="ei">🔍</div><p>Type to search.</p></div>';return;}
+  const m=db.people.filter(p=>{const ctr=db.centres.find(c=>c.id===p.centreId);return[p.name,p.phone,p.email,p.occupation,p.address,p.notes,p.prayer,ctr&&ctr.name].some(v=>v&&v.toLowerCase().includes(q));});
+  if(!m.length){el.innerHTML='<div class="empty"><div class="ei">😔</div><p>No results found.</p></div>';return;}
+  el.innerHTML=`<div style="font-size:.76rem;color:var(--muted);margin-bottom:9px">${m.length} result${m.length!==1?'s':''} found</div>`+m.map(p=>pCard(p)).join('');
+}
+
+// ═══════════════════════════════════════════
+//  DATA EXPORT / IMPORT
+// ═══════════════════════════════════════════
+function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='pastoral-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(u);toast('Exported!');}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.people||!d.centres)throw 0;if(!confirm(`Import? Replaces current data (${d.people.length} members, ${d.centres.length} centres).`))return;const cr=db.credentials;db=d;db.credentials=cr;db.media=db.media||{};db.communications=db.communications||[];db.notifSeen=db.notifSeen||[];saveDB();renderAll();toast('Imported!');}catch(err){alert('Invalid backup file.');}};
+  r.readAsText(file);
+}
+function clearAll(){if(!confirm('Delete ALL data permanently?'))return;if(!confirm('Absolutely sure?'))return;const cr=db.credentials;db={centres:[],people:[],conversations:[],communications:[],media:{},credentials:cr,notifSeen:[]};saveDB();renderAll();toast('All data cleared.');}
+
+// ═══════════════════════════════════════════════════════════════
+//  INSTALL WIZARD TAB SWITCHER
+// ═══════════════════════════════════════════════════════════════
+function showInstallTab(tab) {
+  ['android','ios','cloud'].forEach(t => {
+    const btn = document.getElementById('itab-'+t);
+    const content = document.getElementById('itab-'+t+'-content');
+    const active = t === tab;
+    if(btn) { btn.style.background = active ? 'var(--gold)' : 'transparent'; btn.style.color = active ? 'var(--deep)' : 'var(--muted)'; }
+    if(content) content.style.display = active ? 'block' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PWA ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+// ── ICON GENERATION ──────────────────────────────────────────
+function drawAppIcon(canvas, size) {
+  const ctx = canvas.getContext('2d');
+  const r = size * 0.18;
+  // Rounded background
+  ctx.beginPath();
+  ctx.moveTo(r, 0); ctx.lineTo(size-r, 0); ctx.quadraticCurveTo(size,0,size,r);
+  ctx.lineTo(size,size-r); ctx.quadraticCurveTo(size,size,size-r,size);
+  ctx.lineTo(r,size); ctx.quadraticCurveTo(0,size,0,size-r);
+  ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0); ctx.closePath();
+  const grd = ctx.createLinearGradient(0,0,size,size);
+  grd.addColorStop(0,'#1a0c02'); grd.addColorStop(1,'#3a2208');
+  ctx.fillStyle = grd; ctx.fill();
+  // Outer ring
+  ctx.beginPath(); ctx.moveTo(r,0); ctx.lineTo(size-r,0);
+  ctx.quadraticCurveTo(size,0,size,r); ctx.lineTo(size,size-r);
+  ctx.quadraticCurveTo(size,size,size-r,size); ctx.lineTo(r,size);
+  ctx.quadraticCurveTo(0,size,0,size-r); ctx.lineTo(0,r);
+  ctx.quadraticCurveTo(0,0,r,0); ctx.closePath();
+  ctx.strokeStyle='rgba(200,148,42,0.4)'; ctx.lineWidth=size*0.025; ctx.stroke();
+  // Cross glow
+  ctx.shadowColor='rgba(200,148,42,0.6)'; ctx.shadowBlur=size*0.06;
+  // Cross vertical
+  const cw=size*0.135, cv=size*0.76;
+  const cx=(size-cw)/2, cy=(size-cv)/2;
+  const grad2=ctx.createLinearGradient(cx,cy,cx+cw,cy+cv);
+  grad2.addColorStop(0,'#e8a830'); grad2.addColorStop(0.5,'#c8921e'); grad2.addColorStop(1,'#a87010');
+  ctx.fillStyle=grad2;
+  ctx.beginPath(); ctx.roundRect?ctx.roundRect(cx,cy,cw,cv,cw*0.2):ctx.rect(cx,cy,cw,cv); ctx.fill();
+  // Cross horizontal
+  const hh=size*0.135, hw=size*0.66;
+  const hx=(size-hw)/2, hy=size*0.3;
+  ctx.beginPath(); ctx.roundRect?ctx.roundRect(hx,hy,hw,hh,hh*0.2):ctx.rect(hx,hy,hw,hh); ctx.fill();
+  ctx.shadowBlur=0;
+  // Highlight
+  ctx.fillStyle='rgba(255,255,255,0.12)';
+  ctx.fillRect(cx,cy,cw*0.38,cv);
+  ctx.fillRect(hx,hy,hw,hh*0.38);
+  return canvas.toDataURL('image/png');
+}
+
+function buildIcons() {
+  const sizes = [72,96,128,144,152,192,384,512];
+  const icons = {};
+  sizes.forEach(s => {
+    const c=document.createElement('canvas'); c.width=s; c.height=s;
+    icons[s] = drawAppIcon(c, s);
+  });
+  return icons;
+}
+
+// ── MANIFEST ──────────────────────────────────────────────────
+function injectManifest(icons) {
+  const manifest = {
+    name: 'Pastoral Companion',
+    short_name: 'Pastoral',
+    description: "priest's Ministry Record — Centres, Members, Conversations & Follow-ups",
+    start_url: location.href,
+    scope: location.href,
+    display: 'standalone',
+    background_color: '#120c02',
+    theme_color: '#c8921e',
+    orientation: 'portrait-primary',
+    categories: ['productivity','utilities'],
+    icons: [
+      {src:icons[192],sizes:'192x192',type:'image/png',purpose:'any maskable'},
+      {src:icons[512],sizes:'512x512',type:'image/png',purpose:'any'},
+      {src:icons[144],sizes:'144x144',type:'image/png'},
+      {src:icons[96], sizes:'96x96', type:'image/png'},
+      {src:icons[72], sizes:'72x72', type:'image/png'},
+    ],
+    screenshots: [],
+    shortcuts: []
+  };
+  document.getElementById('pwa-manifest').href =
+    'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+  document.getElementById('apple-touch-icon').href = icons[192];
+  // Also set favicon
+  const fi = document.createElement('link');
+  fi.rel='icon'; fi.type='image/png'; fi.href=icons[96];
+  document.head.appendChild(fi);
+}
+
+// ── SERVICE WORKER ─────────────────────────────────────────────
+const SW_CODE = `
+const CACHE_NAME = 'pastoral-companion-v3';
+const APP_URL = self.location.href.replace(/[?#].*$/,'').replace(/\\/[^/]*$/,'/') || '/';
+let skipWaiting = false;
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(cache => {
+      // We can't cache the actual page from here since it's a blob,
+      // but we pre-activate immediately
+      self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  // Cache-first for same-origin requests
+  if(e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if(cached) return cached;
+      return fetch(e.request).then(res => {
+        if(res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => cached || new Response('Offline - please connect to internet', {status:503}));
+    })
+  );
+});
+
+self.addEventListener('message', e => {
+  if(e.data && e.data.type === 'SHOW_NOTIFICATION') {
+    self.registration.showNotification(e.data.title, {
+      body: e.data.body,
+      icon: e.data.icon || '',
+      badge: e.data.icon || '',
+      tag: e.data.tag || 'pastoral-' + Date.now(),
+      data: { personId: e.data.personId, convId: e.data.convId },
+      actions: [
+        {action:'open', title:'Open Profile'},
+        {action:'dismiss', title:'Dismiss'}
+      ],
+      requireInteraction: true
+    });
+  }
+  if(e.data && e.data.type === 'SKIP_WAITING') { self.skipWaiting(); }
+  if(e.data && e.data.type === 'CHECK_REMINDERS') {
+    self.clients.matchAll().then(clients =>
+      clients.forEach(c => c.postMessage({type:'DO_REMINDER_CHECK'}))
+    );
+  }
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  if(e.action === 'dismiss') return;
+  e.waitUntil(
+    self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients => {
+      if(clients.length > 0) { clients[0].focus(); clients[0].postMessage({type:'OPEN_PERSON', personId: e.notification.data.personId}); }
+      else self.clients.openWindow(self.location.href.replace(/[?#].*$/, ''));
+    })
+  );
+});
+
+// Periodic check every hour when page is open
+self.addEventListener('periodicsync', e => {
+  if(e.tag === 'reminder-check') {
+    e.waitUntil(
+      self.clients.matchAll().then(clients =>
+        clients.forEach(c => c.postMessage({type:'DO_REMINDER_CHECK'}))
+      )
+    );
+  }
+});
+`;
+
+let swRegistration = null;
+let appIconDataURL = null;
+
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) { console.log('SW not supported'); return; }
+  try {
+    const blob = new Blob([SW_CODE], {type: 'application/javascript'});
+    const swURL = URL.createObjectURL(blob);
+    swRegistration = await navigator.serviceWorker.register(swURL, {scope: './'});
+    console.log('SW registered:', swRegistration.scope);
+    swRegistration.addEventListener('updatefound', () => {
+      const newSW = swRegistration.installing;
+      newSW.addEventListener('statechange', () => {
+        if(newSW.state === 'installed' && navigator.serviceWorker.controller) {
+          document.getElementById('sw-update-bar').classList.add('show');
+        }
+      });
+    });
+    navigator.serviceWorker.addEventListener('message', e => {
+      if(e.data.type === 'DO_REMINDER_CHECK') checkRemindersNow(false);
+      if(e.data.type === 'OPEN_PERSON' && e.data.personId) openPersonView(e.data.personId, 'convs');
+    });
+    // Register periodic sync if available
+    if('periodicSync' in swRegistration) {
+      try {
+        await swRegistration.periodicSync.register('reminder-check', {minInterval: 60*60*1000});
+      } catch(e) {}
+    }
+  } catch(err) {
+    console.log('SW registration failed (expected for local file):', err.message);
+  }
+}
+
+function applyUpdate() {
+  if(swRegistration && swRegistration.waiting) {
+    swRegistration.waiting.postMessage({type:'SKIP_WAITING'});
+  }
+  location.reload();
+}
+
+// Send push notification via service worker (works when app is backgrounded if SW is alive)
+function swNotify(title, body, personId, convId) {
+  if(swRegistration && Notification.permission === 'granted') {
+    if(navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({
+        type:'SHOW_NOTIFICATION', title, body,
+        icon: appIconDataURL, tag: `conv-${convId||Date.now()}`,
+        personId, convId
+      });
+    } else {
+      new Notification(title, {body, icon: appIconDataURL});
+    }
+  }
+}
+
+// ── INSTALL PROMPT ─────────────────────────────────────────────
+let deferredPrompt = null;
+let installDismissed = localStorage.getItem('install_dismissed');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!installDismissed) {
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+  toast('✅ App installed successfully!');
+  localStorage.setItem('install_dismissed', '1');
+});
+
+async function triggerInstall() {
+  if(deferredPrompt) {
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+    if(outcome === 'accepted') toast('Installing…');
+  } else {
+    // No prompt available — show how-to instead
+    document.getElementById('install-banner').classList.remove('show');
+    openModal('modal-howto');
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('install_dismissed', '1');
+}
+
+// Show install button in Settings too
+function showInstallOption() {
+  if(deferredPrompt) triggerInstall();
+  else openModal('modal-howto');
+}
+
+// ── VIBRATION FEEDBACK ─────────────────────────────────────────
+function vib(pattern) {
+  if('vibrate' in navigator) navigator.vibrate(pattern || 30);
+}
+
+// Patch toast for haptic
+const _toast = window.toast;
+window.toast = function(msg, warn) {
+  _toast && _toast(msg);
+  vib(warn ? [50,30,50] : 25);
+};
+
+// ─────────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────────
+document.getElementById('lightbox').addEventListener('click',()=>document.getElementById('lightbox').classList.remove('open'));
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('sq').addEventListener('keyup',e=>{if(e.key==='Enter')doSearch();});
+
+// Close notif panel on outside click
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  const btn = document.getElementById('notif-btn');
+  if(panel && !panel.contains(e.target) && btn && !btn.contains(e.target))
+    panel.classList.remove('open');
+});
+
+(async () => {
+  // 1. Generate app icons
+  const icons = buildIcons();
+  appIconDataURL = icons[192];
+
+  // 2. Draw icons on splash and install banner canvases
+  const splashC = document.getElementById('splash-canvas');
+  drawAppIcon(splashC, 192);
+  const installC = document.getElementById('install-icon');
+  drawAppIcon(installC, 100);
+
+  // 3. Inject PWA manifest
+  injectManifest(icons);
+
+  // 4. Register service worker
+  await registerSW();
+
+  // 5. Load app data
+  await loadDB();
+
+  // 6. Show splash briefly then fade out
+  await new Promise(res => setTimeout(res, 2100));
+  const splash = document.getElementById('splash');
+  splash.classList.add('fade-out');
+  setTimeout(() => { splash.style.display = 'none'; }, 700);
+
+  // 7. On subsequent opens (if already installed), check reminders
+  if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    // Running as installed PWA
+    document.title = 'Pastoral Companion';
+    setTimeout(() => checkRemindersNow(false), 2500);
+  }
+})();
+</script>
+</body>
+</html>
